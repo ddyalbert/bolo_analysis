@@ -1,0 +1,29 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "browse":{
+                "path":[
+                    "${workspaceFolder}/src",
+                    "${workspaceFolder}/include",
+                    //"/home/duandy/app/geant4/install/include/Geant4",
+                    "/home/duandy/app/root/include"
+                ],
+                "limitSymbolsToIncludedHeaders":true
+            },
+            "includePath":[
+                    "${workspaceFolder}/src",
+                    "${workspaceFolder}/include",
+                    //"/home/duandy/app/geant4/install/include/Geant4",
+                    "/home/duandy/app/root/include"
+            ],
+
+            "defines": [],
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "c17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}
