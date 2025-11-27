@@ -32,27 +32,17 @@ void getEs(double E0);
 void calib(){
 
 	// TH1D *hamp2 = createHamp(0,3,450);
-
-
-
 	fitCalib();
-	TH1D *hamp1 = createHamp(0,3,900);
-	TFile *fout = new TFile("./RootFile/RUN33_WTh_CS_WP_ustcBox_1121.root","RECREATE");
-	hamp1->Write();
-	fout->Close();
+	TH1D *hamp1 = createHamp(0,3,300);
 
-	// TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1500, 800);
-	// // ch1->SetLogy();
-    // hamp1->Draw("SAME");    
-	// hamp1->SetLineColor(kBlue);
+	// TFile *fout = new TFile("./RootFile/RUN33_WTh_CS_WP_ustcBox_1121.root","RECREATE");
+	// hamp1->Write();
+	// fout->Close();
 
-	getEs(1.482);
-
-	// hamp2->SetLineColor(kRed);
-	// hamp2->SetLineStyle(2);
-	// hamp2->SetLineWidth(2);
-    // hamp2->Draw("SAME HIST");
-
+	TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1500, 800);
+	ch1->SetLogy();
+    hamp1->Draw("SAME");    
+	hamp1->SetLineColor(kBlue);
 
 
 	// ---------------------------------------------------------------
@@ -74,10 +64,11 @@ TH1D* createHamp(double r1, double r2, int nbin){
 
 	TH1D *hamp = new TH1D("hamp",";Energy(MeV);Counts",nbin,r1,r2);
 
-	// singleData("~/disk/bolometer/Data/RUN33/WTh_CS_1101/data/", hamp1, pp);
-	// singleData("~/disk/bolometer/Data/RUN33/WTh_CS_1102/data/", hamp1, pp);
-	// singleData("~/disk/bolometer/Data/RUN33/WTh_CS_1103/data/", hamp1, pp);
-	singleData("~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/", hamp, pp);
+	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/", hamp1, pp);
+	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1102/data/", hamp1, pp);
+	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1103/data/", hamp1, pp);
+	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/", hamp, pp);
+	singleData("/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/", hamp, pp);
 
 	return hamp;
 
@@ -120,15 +111,19 @@ void fitCalib(){
 	// g1->AddPoint(1.0448, 0.968971);
 
 
-	g1->AddPoint(0.253, 0.238632);
-	// g1->AddPoint(0.3478, 0.338320);
-	g1->AddPoint(0.549, 0.510770);
-	g1->AddPoint(0.627, 0.583191);
-	g1->AddPoint(0.989, 0.911204);
-	// g1->AddPoint(1.596, 1.460820);
-	g1->AddPoint(0.787, 0.727330);
+	// g1->AddPoint(0.253, 0.238632);
+	// // g1->AddPoint(0.3478, 0.338320);
+	// g1->AddPoint(0.549, 0.510770);
+	// g1->AddPoint(0.627, 0.583191);
+	// g1->AddPoint(0.989, 0.911204);
+	// // g1->AddPoint(1.596, 1.460820);
+	// g1->AddPoint(0.787, 0.727330);
+	// g1->AddPoint(2.792, 2.614533);
 
-	g1->AddPoint(2.792, 2.614533);
+
+	g1->AddPoint(0.488, 0.511);
+	g1->AddPoint(1.409, 1.460820);
+	g1->AddPoint(2.526, 2.614533);
 
 
 
@@ -144,6 +139,8 @@ void fitCalib(){
 	for (int i = 0; i < 3; i++){
 		pp[i] = califunc->GetParameter(i);
 	}
+
+	
 
 }
 

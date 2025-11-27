@@ -15,7 +15,8 @@ using namespace std;
 
 void heatlight()
 {
-    TString pathName = "../Data/RUN19/Na22_HL_0414/heat/";
+    // TString pathName = "../Data/RUN19/Na22_HL_0414/heat/";
+	TString pathName = "~/disk/bolometer/Data/RUN33/fHuL_WTh_CS/data/"; 
 
     TString heat_file  = pathName + "data/heat2.root";
     TString light_file = pathName + "data/light2.root";

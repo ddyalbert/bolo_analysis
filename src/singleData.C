@@ -8,12 +8,22 @@
 
 using namespace TMath;
 
-void singleData(TString folderName, TH1D *hamp1){
+int singleData(TString folderName, TH1D *hamp1){
+
 	double pp[3] = {0.0, 1.0, 0.0};
-	singleData(folderName, hamp1, pp);
+	std::ifstream calibFile(folderName + "../calib_stabilize.txt");
+	if(calibFile.is_open()){
+		std::string dummy;
+		calibFile >> dummy >> pp[0];
+		calibFile >> dummy >> pp[1];
+		calibFile >> dummy >> pp[2];
+		calibFile.close();
+	}
+
+	return singleData(folderName, hamp1, pp);
 }
 
-void singleData(TString folderName, TH1D *hamp1, double *pp){
+int singleData(TString folderName, TH1D *hamp1, double *pp){
 
 	Long64_t        MaxPos;
 	Double_t        Baseline;
@@ -85,6 +95,7 @@ void singleData(TString folderName, TH1D *hamp1, double *pp){
 
 
     int n = T1->GetEntries();
+	int time = 0;
 	for(int i = 0;i < n;i ++){
 		T1->GetEntry(i);
 
@@ -96,6 +107,9 @@ void singleData(TString folderName, TH1D *hamp1, double *pp){
 		if(Chi2filtered > Chi2_max)continue;
 		if(amp_filterfit < ff_min) continue;
 
+		if(time < MaxPos){
+			time = MaxPos;
+		}
 
 		double amp = amp_filterfit * Amp_filtered;
 		double E = amp * Ef / (kk * Baseline + aa);
@@ -105,6 +119,13 @@ void singleData(TString folderName, TH1D *hamp1, double *pp){
 		
 	}
 
-	return;
+
+	std::ofstream calibFile(folderName + "../calib_stabilize.txt", std::ios::trunc);
+	calibFile << "pp[0]= " << pp[0] << std::endl;
+	calibFile << "pp[1]= " << pp[1] << std::endl;
+	calibFile << "pp[2]= " << pp[2] << std::endl;
+	calibFile.close();
+
+	return time;
 
 }

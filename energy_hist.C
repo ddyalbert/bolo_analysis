@@ -36,13 +36,14 @@ void energy_hist(){
 	Double_t        bl_slope;
 	Double_t        bl_chi2;
 	
-	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
-	TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
 
 	TFile *f1 = new TFile(folderName + "TriggerEvent.root","READ");
 	TTree *T1 = (TTree*) f1->Get("tree1");
@@ -81,7 +82,7 @@ void energy_hist(){
 	calibFile.close();
 
 	// 绘图 ----------------------------------------------------------------------------
-	TH1D *hamp1 = new TH1D("hamp1","Calibration;Energy(MeV);Counts",200,0,8);
+	TH1D *hamp1 = new TH1D("hamp1","Calibration;Energy(MeV);Counts",200,0,3);
 
 	TGraph *g1 = new TGraph();
 	TGraph *g2 = new TGraph();
@@ -94,14 +95,9 @@ void energy_hist(){
 	TGraph *g9 = new TGraph();
 
 	// cut conditions ---------------------------------------------------------------------
-	// int RT_min = 0, RT_max = 100;
-	// int DT_min = 0, DT_max = 100;
-	// double Chi2_max = 100;
-	// double ff_min = 0 , ff_max = 100;
-
-	int RT_min = 15, RT_max = 30;
-	int DT_min = 40, DT_max = 60;
-	double Chi2_max = 0.69;
+	int RT_min = 0, RT_max = 100;
+	int DT_min = 0, DT_max = 100;
+	double Chi2_max = 100;
 	double ff_min = 0 , ff_max = 100;
 
 	std::ofstream cut_out(folderName + "../cut_condition.txt", std::ios::trunc);
@@ -122,15 +118,14 @@ void energy_hist(){
 
 		if(Amp_raw < 0 || Amp_filtered < 0 || amp_filterfit < 0 || amp_rawfit < 0) continue;
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
-		
+	
 
-
-		if(RiseTime < 15 || RiseTime >= 30)continue;
-		if(DecayTime < 40 || DecayTime >= 60)continue;
+		// if(RiseTime < 15 || RiseTime >= 30)continue;
+		// if(DecayTime < 40 || DecayTime >= 60)continue;
 		// if(Amp_raw < 3.5E4) continue;
 		// if(Amp_filtered > 3.3E6) continue;	
 
-		if(Chi2filtered > 0.69)continue;
+		// if(Chi2filtered > 0.4)continue;
 		// if(amp_filterfit > 1.4) continue;
 		// if(Amp_raw > 0.7819 * Amp_filtered + 27617) continue;
 

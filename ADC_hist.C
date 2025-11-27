@@ -39,11 +39,12 @@ void ADC_hist(){
 	Double_t        bl_slope;
 	Double_t        bl_chi2;
 	
-	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/Background_OS/data/"; 
-	TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_1103/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN19/Na22_30h_0317/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1103/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Na22_30h_0317/data/"; 
 
 	std::cout << folderName + "TriggerEvent.root" << std::endl;
 	
@@ -74,7 +75,7 @@ void ADC_hist(){
 
 
 	// 初步刻度系数 ------------------------------------------------------------------
-	double pp[] = {0., 2.179E-6}; // energy = pp[0] + pp[1] * ADC
+	double pp[] = {0., 2E-6}; // energy = pp[0] + pp[1] * ADC
 
 	std::ofstream calibFile(folderName + "../calib_coeff.txt", std::ios::trunc);
 	calibFile << "pp[0]= " << pp[0] << std::endl;
@@ -88,16 +89,28 @@ void ADC_hist(){
 	TGraph *g3 = new TGraph();
 	TGraph *g4 = new TGraph();
  
-	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",250,0, .5E7);
+	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",250,0, 1200E3);
 
 
 	int k = 0;
 	int n = T1->GetEntries();
+
+	int time = 0;
+
 	for(int i = 0;i < n;i ++){
 		T1->GetEntry(i);
 
 		if(Amp_raw < 0 || Amp_filtered < 0 || amp_filterfit < 0 || amp_rawfit < 0) continue;
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
+
+		if(RiseTime < 10 || RiseTime >= 35)continue;
+		if(DecayTime < 100 || DecayTime >= 220)continue;
+		if(Chi2filtered > 0.4) continue;
+		
+		// if(RiseTime < 10 || RiseTime >= 35)continue;
+		// if(DecayTime < 100 || DecayTime >= 220)continue;
+		// if(Chi2filtered > .32) continue;
+		
 
 		double amp = amp_filterfit * Amp_filtered;
 
@@ -108,8 +121,12 @@ void ADC_hist(){
 
 		hamp1->Fill(amp);
 
+		if(time < MaxPos) time = MaxPos;
+
 		k ++;
 	}
+
+	std::cout << "time = " << time/5000./3600. << std::endl;
 
 
     TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1000, 600);
