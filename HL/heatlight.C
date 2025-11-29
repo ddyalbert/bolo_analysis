@@ -11,64 +11,60 @@
 using namespace std;
 
 
-
-
 void heatlight()
 {
-    // TString pathName = "../Data/RUN19/Na22_HL_0414/heat/";
-	TString pathName = "~/disk/bolometer/Data/RUN33/fHuL_WTh_CS/data/"; 
 
-    TString heat_file  = pathName + "data/heat2.root";
-    TString light_file = pathName + "data/light2.root";
-
-    //fs: sampling frequency;
     Int_t fs = 5000;
-    //sb: bytes number for each data
-    Int_t sb = 4;
-    /*    
-          []      "trigpos",
-          [0]     "rawamp",
-          [1]     "filamp",
-          [2]     "baseline",
-          [3]     "baselineRMS",
-          [4]     "correlation",
-          [5]     "tv",
-          [6]     "tvl",
-          [7]     "tvr",
-          [8]     "SI",
-          [9]     "baseline_slope",
-          [10]    "fitted_baseline",
-          [11]    "fitted_rawamp",
-          [12]    "risetime",
-          [13]    "decaytime",
-          [14]    "delayamp",
-          [15]    "meantime",
-          [16]    "rawarea",
-          [17]    "filarea",
-          [18]    "correlation_narrow"
-          */
-    std::string branches[] = {"trigpos","rawamp","filamp","baseline","baselineRMS",
-        "correlation","tv","tvl","tvr","SI",
-        "baseline_slope","fitted_baseline","fitted_rawamp","risetime","decaytime",
-        "delayamp","meantime","rawarea","filarea","correlation_narrow"};
 
-    TFile *infile_h = new TFile(heat_file);
-    TTree *t1_heat  = (TTree*)infile_h->Get("tree1");
-    TFile *infile_l = new TFile(light_file);
-    TTree *t1_light = (TTree*)infile_l->Get("tree1");
+    Double_t    trigpos[2];
+    Double_t    rawamp[2];
+    Double_t    filamp[2];
+    Double_t    baseline[2];
+    Double_t    baselineRMS[2];
+    Double_t    correlation[2];
+    Double_t    tv[2];
+    Double_t    tvl[2];
+    Double_t    tvr[2];
+    Double_t    SI[2];
+    Double_t    baseline_slope[2];
+    Double_t    fitted_baseline[2];
+    Double_t    fitted_rawamp[2];
+    Double_t    risetime[2];
+    Double_t    decaytime[2];
+    Double_t    delayamp[2];
+    Double_t    meantime[2];
+    Double_t    rawarea[2];
+    Double_t    filarea[2];
+    Double_t    correlation_narrow[2];
+    
+	TString pathName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/heat/data/"; 
+    TString fNameH = pathName + "heat2.root";
+    TString fNameL = pathName + "light2.root";
 
-    Double_t entries_h[19] = {0.0};
-    Double_t entries_l[19] = {0.0};
-    const int float_entries = 19;
+    TFile *fH = new TFile(fNameH); TTree *tH = (TTree*)fH->Get("tree1");
+    TFile *fL = new TFile(fNameL); TTree *tL = (TTree*)fL->Get("tree1");
 
-    Long64_t time_h = 0;
-    Long64_t time_l = 0;
-    t1_heat->SetBranchAddress(branches[0].c_str(), &time_h);
-    t1_light->SetBranchAddress(branches[0].c_str(), &time_l);
-    for(int i=0; i < float_entries; i++){
-        t1_heat->SetBranchAddress(branches[i+1].c_str(), &entries_h[i]);
-        t1_light->SetBranchAddress(branches[i+1].c_str(), &entries_l[i]);
-    }
+    tH->SetBranchAddress("trigpos", &trigpos[0]);                       tL->SetBranchAddress("trigpos", &trigpos[1]);
+    tH->SetBranchAddress("rawamp", &rawamp[0]);                         tL->SetBranchAddress("rawamp", &rawamp[1]);
+    tH->SetBranchAddress("filamp", &filamp[0]);                         tL->SetBranchAddress("filamp", &filamp[1]);
+    tH->SetBranchAddress("baseline", &baseline[0]);                     tL->SetBranchAddress("baseline", &baseline[1]);
+    tH->SetBranchAddress("baselineRMS", &baselineRMS[0]);               tL->SetBranchAddress("baselineRMS", &baselineRMS[1]);   
+    tH->SetBranchAddress("correlation", &correlation[0]);               tL->SetBranchAddress("correlation", &correlation[1]);   
+    tH->SetBranchAddress("tv", &tv[0]);                                 tL->SetBranchAddress("tv", &tv[1]);
+    tH->SetBranchAddress("tvl", &tvl[0]);                               tL->SetBranchAddress("tvl", &tvl[1]);
+    tH->SetBranchAddress("tvr", &tvr[0]);                               tL->SetBranchAddress("tvr", &tvr[1]);
+    tH->SetBranchAddress("SI", &SI[0]);                                 tL->SetBranchAddress("SI", &SI[1]);
+    tH->SetBranchAddress("baseline_slope", &baseline_slope[0]);         tL->SetBranchAddress("baseline_slope", &baseline_slope[1]);
+    tH->SetBranchAddress("fitted_baseline", &fitted_baseline[0]);       tL->SetBranchAddress("fitted_baseline", &fitted_baseline[1]);
+    tH->SetBranchAddress("fitted_rawamp", &fitted_rawamp[0]);           tL->SetBranchAddress("fitted_rawamp", &fitted_rawamp[1]);
+    tH->SetBranchAddress("risetime", &risetime[0]);                     tL->SetBranchAddress("risetime", &risetime[1]);
+    tH->SetBranchAddress("decaytime", &decaytime[0]);                   tL->SetBranchAddress("decaytime", &decaytime[1]);
+    tH->SetBranchAddress("delayamp", &delayamp[0]);                     tL->SetBranchAddress("delayamp", &delayamp[1]);
+    tH->SetBranchAddress("meantime", &meantime[0]);                     tL->SetBranchAddress("meantime", &meantime[1]);
+    tH->SetBranchAddress("rawarea", &rawarea[0]);                       tL->SetBranchAddress("rawarea", &rawarea[1]);
+    tH->SetBranchAddress("filarea", &filarea[0]);                       tL->SetBranchAddress("filarea", &filarea[1]);   
+    tH->SetBranchAddress("correlation_narrow", &correlation_narrow[0]); tL->SetBranchAddress("correlation_narrow", &correlation_narrow[1]);
+
 
     TGraph *gr_HL = new TGraph();
     TGraph *gr_LY = new TGraph();
@@ -83,13 +79,10 @@ void heatlight()
         gr[i]->SetMarkerColor(kBlue);
     }
     gr[0]->SetMarkerColor(kRed);
-    Int_t kgr[10] = {0};
-    cout<<"Triggered number:\t"<<t1_heat->GetEntries()<<endl;
-    cout<<"Triggered number:\t"<<t1_light->GetEntries()<<endl;
-    Int_t Num = t1_heat->GetEntries();
-    if(Num!=t1_light->GetEntries()){
-        throw std::invalid_argument( "The events number of heat and light are not matched!" );
-    }
+
+
+    
+    
     Int_t tmp_pos = 0;
     Int_t Time = 0;
     Float_t new_amp = 0.0;
@@ -97,88 +90,114 @@ void heatlight()
     Float_t ene_h, ene_l = 0.0;
 
     const Int_t Nbin = 560;
-    //TH1::SetDefaultSumw2();
     TH1D *hamp1 = new TH1D("hamp1"," ;Amplitude;Counts", Nbin,0,280000);
     TH1D *hamp2 = new TH1D("hamp2"," ;Amplitude;Counts", Nbin,0,280000);
     TH1D *hamp3 = new TH1D("hamp3"," ;Amplitude;Counts", Nbin,0,280000);
+
     //TH1D *histo_ly = new TH1D("histo_hly"," ;Light yield (keV/MeV);Counts",140,-0.2,0.5);
     TH1D *histo_ly = new TH1D("histo_hly"," ;Light yield (keV/MeV);Counts",140,-10,10);
     TH1D *histo_betagamma = new TH1D("histo_betagamma"," ;Light yield (keV/MeV);Counts",200,-10,10);
     TH1D *histo_alpha = new TH1D("histo_alpha"," ;Light yield (keV/MeV);Counts",200,-10,10);
-    Int_t kkk = 0;
 
+    Int_t kk[4] = {0};
+    Int_t n = tH->GetEntries();
+    for(int i=0; i < n; i++){
 
-
-    for(int i=0; i < Num; i++){
-        t1_heat->GetEntry(i);
-        t1_light->GetEntry(i);
+          // 获取第i个事件的数据
+        tH->GetEntry(i);
+        tL->GetEntry(i);
+        
         /*
-           if(time_h<tmp_pos){
-           Time += tmp_pos;
-           }
-           tmp_pos = time_h;
-           */
-        kgr[1] += 1;
-        //if(entries[3] > 300)continue;
-        //if(entries_h[4] < 0.995)continue;
-        //if(entries_l[4] < 0.2)continue;
-        //if(entries[1] > 2.3E5)continue;
-        kgr[0] += 1;
-        if(entries_h[2]<-380000){
-            new_amp = entries_h[1]*201681*(1.0/(entries_h[2]*-0.0208395+190002));
+        if(time_h<tmp_pos){
+            Time += tmp_pos;
+        }
+        tmp_pos = time_h;
+        */
+        
+        kk[1] += 1;  // 总事件计数器
+        
+        // 数据筛选条件
+        //if(correlation[0] > 300)continue;
+        //if(correlation[1] < 0.995)continue;
+        //if(correlation_narrow[1] < 0.2)continue;
+        //if(filamp[0] > 2.3E5)continue;
+        
+        kk[0] += 1;  // 通过筛选条件的事件计数器
+        
+        // 基于基线值进行幅度校准
+        if(baseline[0]<-380000){
+            // 当基线小于-380000时使用第一组校准参数
+            new_amp = filamp[0]*201681*(1.0/(baseline[0]*-0.0208395+190002));
         }
         else{
-            new_amp = entries_h[1]*201681*(1.0/(entries_h[2]*-0.0188948+191259));
+            // 否则使用第二组校准参数
+            new_amp = filamp[0]*201681*(1.0/(baseline[0]*-0.0188948+191259));
         }
-        new_amp = entries_h[1]*1460/2029.94;
-        //new_amp = entries_h[1]*2614/(96706.5-0.036539*entries_h[0]-1.58e-9*entries_h[0]*entries_h[0]);
-
-        gr[1]->SetPoint(kgr[0], (time_h)/fs/3600., entries_l[2]);
-        gr[2]->SetPoint(kgr[0], (time_h)/fs/3600., entries_l[3]);
-        //gr[3]->SetPoint(kgr[0], entries_h[1], entries_h[4]);
-        gr[3]->SetPoint(kgr[0], entries_l[1], entries_l[4]);
-        gr[4]->SetPoint(kgr[0], entries_h[1], entries_h[5]);
-        gr[5]->SetPoint(kgr[0], entries_h[1], 1000*entries_h[6]);
-        gr[6]->SetPoint(kgr[0], entries_h[1], 1000*entries_h[7]);
-        gr[7]->SetPoint(kgr[0], entries_h[1], entries_h[10]);
-        gr[8]->SetPoint(kgr[0], entries_h[1], entries_h[11]);
-        gr[9]->SetPoint(kgr[0],  new_amp, entries_h[12]/entries_h[1]);
-        gr[10]->SetPoint(kgr[0], new_amp, entries_h[13]/entries_h[1]);
-        gr[11]->SetPoint(kgr[0], new_amp, entries_h[14]/entries_h[1]);
-        gr[12]->SetPoint(kgr[0], new_amp, entries_h[15]/entries_h[1]);
-        gr[13]->SetPoint(kgr[0], entries_h[1], entries_h[16]);
-        gr[14]->SetPoint(kgr[0], 1000*entries_h[6], 1000*entries_h[7]);
-        gr[15]->SetPoint(kgr[0], entries_h[10], entries_h[11]);
-        gr[16]->SetPoint(kgr[0], entries_h[2], entries_h[9]);
-        gr[17]->SetPoint(kgr[0], entries_h[2], entries_h[1]);
-        gr[18]->SetPoint(kgr[0], new_amp, entries_h[8]/entries_h[1]);
-        gr[19]->SetPoint(kgr[0], new_amp, entries_h[12]/entries_h[1]);
-        hamp1->Fill(entries_h[1]);
-        hamp2->Fill(entries_h[0]-entries_h[2]);
-        hamp3->Fill(entries_h[8]);
-        ene_h = new_amp;//entries_h[1];
-                        //ene = new_amp*1.00843e-02+new_amp*new_amp*-2.17879e-10;
+        
+        // 使用简化校准公式
+        new_amp = filamp[0]*1460/2029.94;
+        
+        // 填充各种图形数据点
+        gr[1]->SetPoint(kk[0], (trigpos[0])/fs/3600., baseline[1]);            // 时间vs光探测器基线
+        gr[2]->SetPoint(kk[0], (trigpos[0])/fs/3600., baselineRMS[1]);         // 时间vs光探测器基线RMS
+        gr[3]->SetPoint(kk[0], filamp[0], correlation[0]);                     // 热探测器滤波幅度vs相关性
+        gr[3]->SetPoint(kk[0], filamp[1], correlation[1]);                     // 光探测器滤波幅度vs相关性
+        gr[4]->SetPoint(kk[0], filamp[0], tv[0]);                              // 热探测器滤波幅度vs时值
+        gr[5]->SetPoint(kk[0], filamp[0], 1000*tvl[0]);                        // 热探测器滤波幅度vs左时值(放大1000倍)
+        gr[6]->SetPoint(kk[0], filamp[0], 1000*tvr[0]);                        // 热探测器滤波幅度vs右时值(放大1000倍)
+        gr[7]->SetPoint(kk[0], filamp[0], risetime[0]);                        // 热探测器滤波幅度vs上升时间
+        gr[8]->SetPoint(kk[0], filamp[0], decaytime[0]);                       // 热探测器滤波幅度vs衰减时间
+        gr[9]->SetPoint(kk[0], new_amp, delayamp[0]/filamp[0]);                // 校准幅度vs延迟幅度比
+        gr[10]->SetPoint(kk[0], new_amp, meantime[0]/filamp[0]);               // 校准幅度vs平均时间比
+        gr[11]->SetPoint(kk[0], new_amp, rawarea[0]/filamp[0]);                // 校准幅度vs原始面积比
+        gr[12]->SetPoint(kk[0], new_amp, filarea[0]/filamp[0]);                // 校准幅度vs滤波面积比
+        gr[13]->SetPoint(kk[0], filamp[0], fitted_rawamp[0]);                  // 滤波幅度vs拟合原始幅度
+        gr[14]->SetPoint(kk[0], 1000*tvl[0], 1000*tvr[0]);                     // 左时值vs右时值(都放大1000倍)
+        gr[15]->SetPoint(kk[0], risetime[0], decaytime[0]);                    // 上升时间vs衰减时间
+        gr[16]->SetPoint(kk[0], baseline[0], fitted_baseline[0]);              // 基线vs拟合基线
+        gr[17]->SetPoint(kk[0], baseline[0], filamp[0]);                       // 基线vs滤波幅度
+        gr[18]->SetPoint(kk[0], new_amp, SI[0]/filamp[0]);                     // 校准幅度vs形状指数比
+        gr[19]->SetPoint(kk[0], new_amp, delayamp[0]/filamp[0]);               // 校准幅度vs延迟幅度比(重复?)
+        
+        // 填充直方图
+        hamp1->Fill(filamp[0]);                 // 热探测器滤波幅度分布
+        hamp2->Fill(rawamp[0]-baseline[0]);     // 热探测器原始幅度与基线差值分布
+        hamp3->Fill(SI[0]);                     // 热探测器形状指数分布
+        
+        ene_h = new_amp;  // 将校准后的幅度作为热能
+        
+        // 如果热能小于0则跳过该事件
         if(ene_h < 0)continue;
-        kkk += 1;
-        ene_l = entries_l[1]*100.6/430.12;
-        gr_HL->SetPoint(kkk, ene_h, ene_l);
-        gr_LY->SetPoint(kkk, ene_h, 1000*ene_l/ene_h);
-        if(entries_h[4]<0.994)continue;
-        //if(ene_h > 2000)histo_ly->Fill(1000*ene_l/ene_h);
-        if(ene_h < 1000)continue;
-        if(ene_h < 2700)histo_betagamma->Fill(1000*ene_l/ene_h);
-        if(ene_h > 4000)histo_alpha->Fill(1000*ene_l/ene_h);
-        if (ene_h <5000-20)continue;
-        if (ene_l < 0.2)continue;
-        //if (ene_h >2614+20)continue;
-        //cout<<time_h<<endl;
-        //cout<<time_l<<endl;
-        ave_amp += entries_l[1];
-        kgr[4]+=1;
+        
+        kk[2] += 1;  // 有效事件计数器
+        
+        // 计算光能(光探测器数据校准)
+        ene_l = filamp[1]*100.6/430.12;
+        
+        // 填充热-光散点图和光产额图
+        gr_HL->SetPoint(kk[2], ene_h, ene_l);                    // 热能vs光能
+        gr_LY->SetPoint(kk[2], ene_h, 1000*ene_l/ene_h);         // 热能vs光产额(keV/MeV)
+        
+        // 进一步筛选条件
+        if(correlation[0]<0.994)continue;  // 相关性阈值筛选
+        if(ene_h < 1000)continue;          // 热能下限筛选
+        if(ene_h < 2700)histo_betagamma->Fill(1000*ene_l/ene_h);  // beta/gamma事件光产额
+        if(ene_h > 4000)histo_alpha->Fill(1000*ene_l/ene_h);     // alpha事件光产额
+        if (ene_h <5000-20)continue;       // 热能上限筛选
+        if (ene_l < 0.2)continue;          // 光能下限筛选
+        
+        // 累加光探测器幅度用于计算平均值
+        ave_amp += filamp[1];
+        kk[3]+=1;  // 符合所有条件的事件计数器
+
+
     } 
-    cout<<"Total number:\t"<<kgr[1]<<endl;
-    cout<<"Keep number:\t"<<kgr[0]<<endl;
-    cout<<"Ave amp:\t"<<ave_amp/kgr[4]<<endl;
+    cout<<"Total number:\t"<<kk[1]<<endl;
+    cout<<"Keep number:\t"<<kk[0]<<endl;
+    cout<<"Ave amp:\t"<<ave_amp/kk[3]<<endl;
+
+
+
     TCanvas *cg3 = new TCanvas("cg3", "cg3", 0, 0, 800, 600);
     gr[3]->Draw("AP");
     gr[3]->GetYaxis()->SetTitle("Correlation");
@@ -262,6 +281,7 @@ void heatlight()
     gr_HL->GetYaxis()->SetTitle("Light (keV)");
     gr_HL->SetMarkerStyle(7);
     gr_HL->SetMarkerColor(kBlue);
+
     TCanvas *cg_LY = new TCanvas("cg_LY", "cg_LY", 0, 0, 800, 600);
     gr_LY->Draw("AP");
     gr_LY->GetXaxis()->SetTitle("Heat (keV)");
