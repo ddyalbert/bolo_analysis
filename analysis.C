@@ -38,13 +38,13 @@ void analysis(){
 	Double_t        bl_slope;
 	Double_t        bl_chi2;
 	
-	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1104/data/"; 
-	TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
-	// TString folderName = "~/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
 
 	TFile *f1 = new TFile(folderName + "TriggerEvent.root","READ");
 	TTree *T1 = (TTree*) f1->Get("tree1");
@@ -118,38 +118,46 @@ void analysis(){
     TH1D *hamp2 = new TH1D("hamp2","C2;Energy(MeV);Counts",200,0,8);
 
 	TGraph *g1 = new TGraph();
-	TGraph *g2 = new TGraph();
-	TGraph *g3 = new TGraph();
-	TGraph *g4 = new TGraph();
-	TGraph *g5 = new TGraph();
-	TGraph *g6 = new TGraph();
-	TGraph *g7 = new TGraph();
-	TGraph *g8 = new TGraph();
-	TGraph *g9 = new TGraph();
-    TGraph *g10 = new TGraph();
+	TGraph *g21 = new TGraph();
+	TGraph *g22 = new TGraph();
+	TGraph *g23 = new TGraph();
+	TGraph *g31 = new TGraph();
+	TGraph *g32 = new TGraph();
+	TGraph *g33 = new TGraph();
+	TGraph *g41 = new TGraph();
+	TGraph *g42 = new TGraph();
+	TGraph *g51 = new TGraph();
+	TGraph *g52 = new TGraph();
 
     std::ofstream outfile("./temp/maxpos.txt", std::ios::trunc);
 
 	int k = 0;
 	int n = T1->GetEntries();
+	int Time = 0;
 	for(int i = 0;i < n;i ++){
 		T1->GetEntry(i);
 
 		if(Amp_raw < 0 || Amp_filtered < 0 || amp_filterfit < 0 || amp_rawfit < 0) continue;
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
 		
-		if(RiseTime < RT_min || RiseTime >= RT_max)continue;
-		if(DecayTime < DT_min || DecayTime >= DT_max)continue;	
-		// if(RiseTime < 5 || RiseTime >= 15)continue;
-		// if(DecayTime < 10 || DecayTime >= 25)continue;	
+		// if(RiseTime < RT_min || RiseTime >= RT_max)continue;
+		// if(DecayTime < DT_min || DecayTime >= DT_max)continue;	
 
-		if(Chi2filtered > Chi2_max)continue;
-        if(amp_filterfit < ff_min || amp_filterfit > ff_max) continue;
 
-		// if(Chi2filtered > 0.4)continue;
+		// if(Chi2filtered > Chi2_max)continue;
+        // if(amp_filterfit < ff_min || amp_filterfit > ff_max) continue;
+
+		// if(RiseTime  < 10 || RiseTime  >= 25)continue;
+		// if(DecayTime < 40 || DecayTime >= 60)continue;	
+
+		// if(Chi2filtered > 0.9)continue;
 		// if(amp_filterfit < 1.6) continue;
-        // if(Amp_raw < 1E5) continue;
+        // if(Amp_raw > 3E6) continue;
+        // if(Amp_filtered < 12500 && Amp_raw < 33000) continue;
+
         // if(Amp_raw/Amp_filtered < 1.2) continue;
+
+		if(Time < MaxPos) Time = MaxPos;
 
 		double amp = amp_filterfit * Amp_filtered;
         double Es = amp * Ef / (kk * Baseline + aa);
@@ -167,21 +175,26 @@ void analysis(){
 
 
 		g1->SetPoint(k, Time, Baseline_V);
-		g2->SetPoint(k, E, RiseTime);
-		g3->SetPoint(k, E, DecayTime);
-		g4->SetPoint(k, E, Chi2filtered);
 
-		g5->SetPoint(k, Baseline_V,E);
-		g6->SetPoint(k, Baseline_V, RiseTime);
-		g7->SetPoint(k, Baseline_V, DecayTime);
+		g21->SetPoint(k, E, RiseTime);
+		g22->SetPoint(k, E, DecayTime);
+		g23->SetPoint(k, E, Chi2filtered);
 
-		g8->SetPoint(k, Amp_filtered, Amp_raw);
-		g9->SetPoint(k, E, amp_filterfit);
-        g10->SetPoint(k, Time, Es);
+		g31->SetPoint(k, Baseline_V,E);
+		// g32->SetPoint(k, Baseline_V, RiseTime);
+		// g33->SetPoint(k, Baseline_V, DecayTime);
+
+		g41->SetPoint(k, Amp_filtered, Amp_raw);
+		g42->SetPoint(k, E, amp_filterfit);
+
+        g51->SetPoint(k, Time, Es);
+        g52->SetPoint(k, DecayTime, RiseTime);
+
 		
 		k++;
 	}
 
+	std::cout << "采样时间: " << Time/5000.0/3600. << "h" << std::endl;
 	outfile.close();
 
 	TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1000, 600);
@@ -189,48 +202,59 @@ void analysis(){
     hamp1->Draw("SAME");    
 	hamp1->SetLineColor(kBlue);
 
-	// TF1 *myfit1 = new TF1("alpha", baseGaus, 5.38 , 5.43, 5);
-	// myfit1->SetParameters(0, 0 , 5 , 0.1 , 100);
-	// hamp1->Fit(myfit1,"R+");
+    // hamp2->SetLineColor(kRed);
+	// hamp2->SetLineStyle(2);
+	// hamp2->SetLineWidth(2);
+    // hamp2->Draw("SAME HIST");
 
-    hamp2->SetLineColor(kRed);
-	hamp2->SetLineStyle(2);
-	hamp2->SetLineWidth(2);
-    hamp2->Draw("SAME HIST");
-
-    TLegend *leg = new TLegend(0.60,0.70,0.88,0.88);
-    leg->SetBorderSize(0);
-    leg->SetFillStyle(0);
-    leg->AddEntry(hamp1, "Before Stablize", "l");
-    leg->AddEntry(hamp2, " After Stablize", "l");
-    leg->Draw();
+    // TLegend *leg = new TLegend(0.60,0.70,0.88,0.88);
+    // leg->SetBorderSize(0);
+    // leg->SetFillStyle(0);
+    // leg->AddEntry(hamp1, "Before Stablize", "l");
+    // leg->AddEntry(hamp2, " After Stablize", "l");
+    // leg->Draw();
 
     // ch1->Update();
 
 	TCanvas *c1 = new TCanvas("c1", "c1", 0, 0, 800, 600);
 	g1->Draw("AP");
 	g1->SetTitle(";Time(min);Baseline(V)");
-	TCanvas *c2 = new TCanvas("c2", "c2", 0, 0, 800, 600);
-	g2->Draw("AP");
-	g2->SetTitle(";Energy(MeV);RiseTime");
-	TCanvas *c3 = new TCanvas("c3", "c3", 0, 0, 800, 600);
-	g3->Draw("AP");
-	g3->SetTitle(";Energy(MeV);DecayTime");
-	TCanvas *c4 = new TCanvas("c4", "c4", 0, 0, 800, 600);
-	g4->Draw("AP");
-	g4->SetTitle(";Energy(MeV);Chi2");
 
-	TCanvas *c5 = new TCanvas("c5", "c5", 0, 0, 800, 600);
-	g5->Draw("AP");
-	g5->SetTitle(";Baseline(V);Energy(MeV)");
+	TCanvas *c21 = new TCanvas("c21", "c21", 0, 0, 800, 600);
+	g21->Draw("AP");
+	g21->SetTitle(";Energy(MeV);RiseTime");
+	TCanvas *c22 = new TCanvas("c22", "c22", 0, 0, 800, 600);
+	g22->Draw("AP");
+	g22->SetTitle(";Energy(MeV);DecayTime");
+	TCanvas *c23 = new TCanvas("c23", "c23", 0, 0, 800, 600);
+	g23->Draw("AP");
+	g23->SetTitle(";Energy(MeV);Chi2");
 
-	
-	TCanvas *c8 = new TCanvas("c8", "c8", 0, 0, 800, 600);
-	g8->Draw("AP");
-	g8->SetTitle(";Amp_filtered(ADC);Amp_raw(ADC)");
-	TCanvas *c9 = new TCanvas("c9", "c9", 0, 0, 800, 600);
-	g9->Draw("AP");
-	g9->SetTitle(";Energy(MeV);Amp_filterfit(ADC)");
+	TCanvas *c31 = new TCanvas("c31", "c31", 0, 0, 800, 600);
+	g31->Draw("AP");
+	g31->SetTitle(";Baseline(V);Energy(MeV)");
+	// TCanvas *c32 = new TCanvas("c32", "c32", 0, 0, 800, 600);
+	// g32->Draw("AP");
+	// g32->SetTitle(";Baseline(V);RiseTime");
+	// TCanvas *c33 = new TCanvas("c33", "c33", 0, 0, 800, 600);
+	// g33->Draw("AP");
+	// g33->SetTitle(";Baseline(V);DecayTime");
+
+	TCanvas *c41 = new TCanvas("c41", "c41", 0, 0, 800, 600);
+	g41->Draw("AP");
+	g41->SetTitle(";Amp_filtered(ADC);Amp_raw(ADC)");
+	TCanvas *c42 = new TCanvas("c42", "c42", 0, 0, 800, 600);
+	g42->Draw("AP");
+	g42->SetTitle(";Energy(MeV);Amp_filtered(ADC)");
+
+	// TCanvas *c51 = new TCanvas("c51", "c51", 0, 0, 800, 600);
+	// g51->Draw("AP");
+	// g51->SetTitle(";Time(min);Energy(MeV)");
+
+	// TCanvas *c52 = new TCanvas("c52", "c52", 0, 0, 800, 600);
+	// g52->Draw("AP");
+	// g52->SetTitle(";DecayTime;RiseTime");
+
 
 
 
