@@ -90,7 +90,8 @@
         "compare_hist.C": "cpp",
         "fitTemp.C": "cpp",
         "calib.C": "cpp",
-        "tt.C": "cpp"
+        "tt.C": "cpp",
+        "light.C": "cpp"
     }
 
 

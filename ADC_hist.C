@@ -39,7 +39,8 @@ void ADC_hist(){
 	Double_t        bl_slope;
 	Double_t        bl_chi2;
 	
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/light/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
@@ -75,7 +76,7 @@ void ADC_hist(){
 
 
 	// 初步刻度系数 ------------------------------------------------------------------
-	double pp[] = {0., 2E-6}; // energy = pp[0] + pp[1] * ADC
+	double pp[] = {0., 2E-4}; // energy = pp[0] + pp[1] * ADC
 
 	std::ofstream calibFile(folderName + "../calib_coeff.txt", std::ios::trunc);
 	calibFile << "pp[0]= " << pp[0] << std::endl;
@@ -89,7 +90,7 @@ void ADC_hist(){
 	TGraph *g3 = new TGraph();
 	TGraph *g4 = new TGraph();
  
-	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",250,0, 1200E3);
+	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",250,0, 60E3);
 
 
 	int k = 0;
@@ -103,9 +104,9 @@ void ADC_hist(){
 		if(Amp_raw < 0 || Amp_filtered < 0 || amp_filterfit < 0 || amp_rawfit < 0) continue;
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
 
-		if(RiseTime < 10 || RiseTime >= 35)continue;
-		if(DecayTime < 100 || DecayTime >= 220)continue;
-		if(Chi2filtered > 0.4) continue;
+		// if(RiseTime < 10 || RiseTime >= 35)continue;
+		// if(DecayTime < 100 || DecayTime >= 220)continue;
+		// if(Chi2filtered > 0.4) continue;
 		
 		// if(RiseTime < 10 || RiseTime >= 35)continue;
 		// if(DecayTime < 100 || DecayTime >= 220)continue;

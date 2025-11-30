@@ -40,7 +40,8 @@ void stablize(){
 	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/heat/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
@@ -127,9 +128,9 @@ void stablize(){
 		double amp = amp_filterfit * Amp_filtered;
 		double E = pp[0] + pp[1] * amp + pp[2] * pow(amp,2);
 
-		if(amp < 2.4E6 || amp > 2.55E6) continue;
-		if(amp < kk * Baseline + aa - 8E3) continue;
-		if(amp > kk * Baseline + aa + 8E3) continue;
+		if(amp < 2.84E4 || amp > 2.96E4) continue;
+		if(amp < kk * Baseline + aa - 100) continue;
+		if(amp > kk * Baseline + aa + 100) continue;
 
 		// if(Baseline < 5.8E6) continue;
 		g1->SetPoint(k, Baseline, amp);
@@ -152,7 +153,7 @@ void stablize(){
 	g1->SetMarkerSize(0.5);
 
 	// fit --------------------------------------------------------
-	TF1 *ff1 = new TF1("Linear Law","[0] * x  + [1]", 6.5E6 , 6.9E6);	
+	TF1 *ff1 = new TF1("Linear Law","[0] * x  + [1]", 2.0E4 , 2.5E4);	
 	g1->Fit(ff1,"R");
 
 	std::ofstream stablize_out(folderName + "../stablize_coeff.txt", std::ios::trunc);

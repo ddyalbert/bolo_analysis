@@ -36,12 +36,13 @@ void energy_hist(){
 	Double_t        bl_slope;
 	Double_t        bl_chi2;
 	
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/light/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
 	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
 
@@ -95,10 +96,15 @@ void energy_hist(){
 	TGraph *g9 = new TGraph();
 
 	// cut conditions ---------------------------------------------------------------------
-	int RT_min = 0, RT_max = 100;
-	int DT_min = 0, DT_max = 100;
-	double Chi2_max = 100;
+	int RT_min = 10, RT_max = 18;
+	int DT_min = 16, DT_max = 30;
+	double Chi2_max = 0.68;
 	double ff_min = 0 , ff_max = 100;
+
+	// int RT_min = 0, RT_max = 100;
+	// int DT_min = 0, DT_max = 100;
+	// double Chi2_max = 100;
+	// double ff_min = 0 , ff_max = 100;
 
 	std::ofstream cut_out(folderName + "../cut_condition.txt", std::ios::trunc);
 	cut_out << "RT_min= " << RT_min << std::endl;
@@ -118,22 +124,20 @@ void energy_hist(){
 
 		if(Amp_raw < 0 || Amp_filtered < 0 || amp_filterfit < 0 || amp_rawfit < 0) continue;
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
-	
 
 		// if(RiseTime < 15 || RiseTime >= 30)continue;
 		// if(DecayTime < 40 || DecayTime >= 60)continue;
 		// if(Amp_raw < 3.5E4) continue;
-		// if(Amp_filtered > 3.3E6) continue;	
+		if(Amp_filtered < 1000) continue;	
 
-		// if(Chi2filtered > 0.4)continue;
+		// if(Chi2filtered > 0.68)continue;
 		// if(amp_filterfit > 1.4) continue;
 		// if(Amp_raw > 0.7819 * Amp_filtered + 27617) continue;
 
-		// if(RiseTime < RT_min || RiseTime >= RT_max)continue;
-		// if(DecayTime < DT_min || DecayTime >= DT_max)continue;	
-		// if(Chi2filtered > Chi2_max)continue;
+		if(RiseTime < RT_min || RiseTime >= RT_max)continue;
+		if(DecayTime < DT_min || DecayTime >= DT_max)continue;	
+		if(Chi2filtered > Chi2_max)continue;
 		// if(amp_filterfit < ff_min || amp_filterfit > ff_max) continue;
-
 
 		double amp = amp_filterfit * Amp_filtered;
 		double E = pp[0] + pp[1] * amp;
@@ -162,7 +166,7 @@ void energy_hist(){
 	}
 
 	TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1000, 600);
-	ch1->SetLogy();
+	// ch1->SetLogy();
     hamp1->Draw("SAME");    
 	hamp1->SetLineColor(kBlue);
 

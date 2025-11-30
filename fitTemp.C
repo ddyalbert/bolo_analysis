@@ -16,7 +16,8 @@ void fitTemp(){
     // TString folderName = "~/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
+	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/light/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
 	// TString folderName = "~/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
 
@@ -36,15 +37,17 @@ void fitTemp(){
 
     TCanvas *c1 = new TCanvas("c1","c1",800,600);
     g1->SetTitle("Signal Template;Time(s);Amplitude");
+    g1->SetMarkerStyle(20);
+    g1->SetMarkerSize(0.7);
     g1->Draw("AP");
 
     // TF1 *fit1 = new TF1("fit1", tempfunc1, 0, 1, 5);
     // fit1->SetParameters(1.0, 0.1, 0.01, 0.1 , 0);
     // g1->Fit(fit1, "R");
 
-    TF1 *fit1 = new TF1("fit1", tempfunc1, 0, 4, 7);
-    fit1->SetParameters(10.0, 0.5, 0.1, 0.01, 0.01, 1 , 0);
-    g1->Fit(fit1, "R");
+    // TF1 *fit1 = new TF1("fit1", tempfunc1, 0, 4, 7);
+    // fit1->SetParameters(10.0, 0.5, 0.1, 0.01, 0.01, 1 , 0);
+    // g1->Fit(fit1, "R");
 
 }
 
