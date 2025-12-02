@@ -33,7 +33,7 @@ void calib(){
 
 	// TH1D *hamp2 = createHamp(0,3,450);
 	fitCalib();
-	TH1D *hamp1 = createHamp(0,3,300);
+	TH1D *hamp1 = createHamp(0,8,2000);
 
 	// TFile *fout = new TFile("./RootFile/RUN33_WTh_CS_WP_ustcBox_1121.root","RECREATE");
 	// hamp1->Write();
@@ -47,7 +47,7 @@ void calib(){
 
 	// ---------------------------------------------------------------
 
-	// fitPeak(5.407, 5.13, 5.142, 10 , normalGaus);
+	fitPeak(5.407, 5.205, 5.23, 50);
 	// fitPeak(0.510, 0.500, 0.52, 20 );
 	// fitPeak(0.583, 0.576, 0.586, 10 );
 	// fitPeak(0.911, 0.9, 0.93, 10 );
@@ -63,15 +63,17 @@ void calib(){
 TH1D* createHamp(double r1, double r2, int nbin){
 
 	TH1D *hamp = new TH1D("hamp",";Energy(MeV);Counts",nbin,r1,r2);
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/light/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/"; 
+	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1103/data/"; 
+	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Na22_30h_0317/data/"; 
 
-	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/", hamp1, pp);
-	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1102/data/", hamp1, pp);
-	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1103/data/", hamp1, pp);
-	// singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/", hamp, pp);
-	singleData("/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/", hamp, pp);
-
+	singleData(folderName, hamp, pp);
 	return hamp;
-
 }
 
 
@@ -103,6 +105,8 @@ void fitCalib(){
 
 	TGraph *g1 = new TGraph();
 
+	
+
 	// g1->AddPoint(0.2569, 0.238632);
 	// g1->AddPoint(0.3478, 0.338320);
 	// g1->AddPoint(0.5503, 0.510770);
@@ -112,18 +116,25 @@ void fitCalib(){
 
 
 	// g1->AddPoint(0.253, 0.238632);
-	// // g1->AddPoint(0.3478, 0.338320);
 	// g1->AddPoint(0.549, 0.510770);
 	// g1->AddPoint(0.627, 0.583191);
 	// g1->AddPoint(0.989, 0.911204);
-	// // g1->AddPoint(1.596, 1.460820);
 	// g1->AddPoint(0.787, 0.727330);
 	// g1->AddPoint(2.792, 2.614533);
 
+	// g1->AddPoint(0.253, 0.238632);
+	// g1->AddPoint(0.3478, 0.338320);
+	g1->AddPoint(0.56188, 0.511);
+	g1->AddPoint(0.641795, 0.583191);
+	g1->AddPoint(0.989, 0.911204);
+	// g1->AddPoint(1.596, 1.460820);
+	// g1->AddPoint(0.787, 0.727330);
+	g1->AddPoint(2.79132, 2.614533);
 
-	g1->AddPoint(0.488, 0.511);
-	g1->AddPoint(1.409, 1.460820);
-	g1->AddPoint(2.526, 2.614533);
+
+	// g1->AddPoint(0.488, 0.511);
+	// g1->AddPoint(1.409, 1.460820);
+	// g1->AddPoint(2.526, 2.614533);
 
 
 

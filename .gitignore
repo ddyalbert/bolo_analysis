@@ -1,5 +1,7 @@
 # Prerequisites
 *.d
+*.so
+*.pcm
 
 # Compiled Object files
 *.slo

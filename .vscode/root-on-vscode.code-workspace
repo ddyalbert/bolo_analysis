@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "../"
+		}
+  ],
+  "settings": {
+    "files.associations": {
+      "fitTemp.C": "cpp"
+    },
+    "C_Cpp.default.includePath": [
+      "${default}",
+      "/home/duandy/app/root/include"
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "duandy.root-file-viewer",
+      "ms-vscode.cpptools"
+    ]
+  }
+}
