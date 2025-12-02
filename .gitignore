@@ -1,7 +1,5 @@
 # Prerequisites
 *.d
-*.so
-*.pcm
 
 # Compiled Object files
 *.slo
@@ -20,7 +18,8 @@
 *.pdb
 
 # Compiled Dynamic libraries
-# *.so
+*.so
+*.pcm
 *.dylib
 *.dll
 
