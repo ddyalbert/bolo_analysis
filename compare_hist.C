@@ -18,22 +18,21 @@ void compare_hist() {
     TH1D *hamp2 = new TH1D("hamp2",";Energy(MeV);Counts",nbin,r1,r2);
     TH1D *hampC = new TH1D("hampC","Close/Open Ratio;Energy(MeV);Ratio",nbin,r1,r2);
     
-    double t1 = singleData("/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/", hamp1);
-    double t2 = singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/", hamp2);
+    singleData("/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/", hamp1);
+    singleData("/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/", hamp2);
 
-    t1 = t1/5000/3600;
-    t2 = t2/5000/3600;
 
-    double count1 = hamp1->Integral(20,300)/t1/60;
-    double count2 = hamp2->Integral(20,300)/t2/60;
+
+    double count1 = hamp1->Integral(20,300)/60;
+    double count2 = hamp2->Integral(20,300)/60;
 
     std::cout << "Total Counts in hamp1: " << count1 << std::endl;
     std::cout << "Total Counts in hamp2: " << count2 << std::endl;
 
     for (int i = 1; i <= hamp1->GetNbinsX(); i++) {
 
-        double y1 = hamp1->GetBinContent(i) / t1;
-        double y2 = hamp2->GetBinContent(i) / t2;
+        double y1 = hamp1->GetBinContent(i) ;
+        double y2 = hamp2->GetBinContent(i);
 
         hamp1->SetBinContent(i, y1);
         hamp2->SetBinContent(i, y2);

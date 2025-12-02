@@ -49,36 +49,3 @@
     T1->SetBranchAddress("correlation", &correlation);
 
 #endif
-
-#ifndef READ_UNSTABLE_TREE
-#define READ_UNSTABLE_TREE(FOLDER)	\
-	Double_t        Amp; \
-    Double_t        E_pre; \
-    Double_t        BL_V; \
-    Double_t        BL_RMS; \
-    Double_t        T_min; \
-    Double_t        DT; \
-    Double_t        RT; \
-    Double_t        correlation; \
-    \
-    TString folderName = FOLDER; \
-    \
-    TFile *f1 = new TFile(folderName + "../cutTree.root","READ"); \
-    TTree *T1 = (TTree*) f1->Get("cutTree"); \
-    \
-    T1->SetBranchAddress("Amp", &Amp); \
-    T1->SetBranchAddress("E_pre", &E_pre); \
-    T1->SetBranchAddress("BL_V", &BL_V); \
-    T1->SetBranchAddress("BL_RMS", &BL_RMS); \
-    T1->SetBranchAddress("T_min", &T_min); \
-    T1->SetBranchAddress("DT", &DT); \
-
-#endif
-
-
-
-#ifndef READ_CUT_TREE
-#define READ_CUT_TREE(FOLDER)	\
-
-
-#endif

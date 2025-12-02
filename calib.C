@@ -25,14 +25,13 @@ double pp[3] = {0.,1.,0.};
 void fitCalib();
 void fitPeak(double peakPos,  double r1, double r2, int nbins, double (*fun)(double*,double*) = lineGaus );
 TH1D* createHamp(double r1, double r2, int nbin);
-void getEs(double E0);
 
 
 
 void calib(){
 
 	// TH1D *hamp2 = createHamp(0,3,450);
-	fitCalib();
+	// fitCalib();
 	TH1D *hamp1 = createHamp(0,8,2000);
 
 	// TFile *fout = new TFile("./RootFile/RUN33_WTh_CS_WP_ustcBox_1121.root","RECREATE");
@@ -40,15 +39,16 @@ void calib(){
 	// fout->Close();
 
 	TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1500, 800);
-	ch1->SetLogy();
+	// ch1->SetLogy();
     hamp1->Draw("SAME");    
 	hamp1->SetLineColor(kBlue);
 
 
 	// ---------------------------------------------------------------
 
-	fitPeak(5.407, 5.205, 5.23, 50);
-	// fitPeak(0.510, 0.500, 0.52, 20 );
+	// fitPeak(5.407, 5.39, 5.42, 50);
+
+	fitPeak(0.510, 0.550, 0.57, 10 );
 	// fitPeak(0.583, 0.576, 0.586, 10 );
 	// fitPeak(0.911, 0.9, 0.93, 10 );
 
@@ -154,13 +154,6 @@ void fitCalib(){
 	
 
 }
-
-void getEs(double E0){
-	double a = pp[2], b = pp[1], c = pp[0] - E0;
-	double delta = sqrt(b*b - 4*a*c);
-	std::cout << "Es = " << (delta - b)/2/a << " MeV; E = " << E0 << " MeV" << std::endl;
-}
-
 
 
 // ===================================================================

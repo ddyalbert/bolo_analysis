@@ -65,7 +65,7 @@ void ADC_hist(){
 		if(time < MaxPos) time = MaxPos;
 	}
 
-	TFile *paraFile = new TFile(folderName + "../parametes.root", "RECREATE");
+	TFile *paraFile = new TFile(folderName + "../dataInfo.root", "RECREATE");
 
 	Int_t sampling = 2000;
 	time = time/sampling/3600;
