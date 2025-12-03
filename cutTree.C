@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 #include <TStyle.h>
+#include <vector>
 #include <string>
 #include "TCanvas.h"
 #include "TF1.h"
@@ -13,7 +14,8 @@
 
 #include "myMacros.h"
 
-void cutTree(){
+bool lineCut(double x, double y, std::vector<double> xn, std::vector<double> yn);
+void cutTree(bool isWrite = false){
 
 	// gROOT->SetBatch(kTRUE);
 
@@ -62,7 +64,6 @@ void cutTree(){
 	double E_pre, BL_V, T_min, DT, RT, Amp, BL_RMS;
 	TTree *cutTree = new TTree("cutTree", "cutTree");
 
-	Bool_t isWrite = 1;
 	if(isWrite){
 		cutTree->Branch("Amp", &Amp, "Amp/D");
 		cutTree->Branch("E", &E_pre, "E/D");
@@ -72,8 +73,13 @@ void cutTree(){
 		cutTree->Branch("DT", &DT, "DT/D");
 		cutTree->Branch("RT", &RT, "RT/D");
 		cutTree->Branch("correlation", &correlation, "correlation/D");
+		cutTree->Branch("chi2", &Chi2filtered, "chi2/D");
 	}
 	
+
+	std::vector<double> xn{0.00,0.25,0.50};
+	std::vector<double> yn{0.86,0.86,0.96};
+
 	int n = T1->GetEntries();
 	int k = 0;
 	for(int i = 0;i < n;i ++){
@@ -89,6 +95,7 @@ void cutTree(){
 		DT = 1000.0/sampling * DecayTime;
 		RT = 1000.0/sampling * RiseTime;
 
+		// if(E_pre < 5.25 || E_pre > 5.5) continue;
 		if(correlation < 0.95) continue;
 		if(E_pre > 8) continue;
 
@@ -100,14 +107,7 @@ void cutTree(){
 		if(DT < 8 || DT > 12) continue;
 		if(RT < 3 || RT > 6) continue;
 
-		// if(bl_RMS > 2000 ) continue;
-
-		// if(correlation < 0.995) continue;
-		// if(Amp_raw > 3.5E6) continue;
-		// if(Amp_raw > 8000) continue;
-
-		// if(amp_filterfit > 0.9) continue;
-		// if(amp_filterfit < 0.75) continue;
+		if(bl_RMS > 2000 ) continue;
 
 
 		
@@ -124,21 +124,21 @@ void cutTree(){
 
 		// outfile << MaxPos << " " << Amp_raw << " " << Amp_filtered << " " << E_pre << std::endl;
 
-		g11->AddPoint(T_min, BL_V);
+		// g11->AddPoint(T_min, BL_V);
 
 		g21->AddPoint(E_pre, RT);
 		g22->AddPoint(E_pre, DT);
 		g23->AddPoint(E_pre, Chi2filtered);
 		g24->AddPoint(E_pre, correlation);
 
-		g31->AddPoint(BL_V,E_pre);
+		g31->AddPoint(BL_V, E_pre);
 		// g32->AddPoint(BL_V, RiseTime);
 		// g33->AddPoint(BL_V, DecayTime);
 
 		g41->AddPoint(Amp_filtered, Amp_raw);
 		// g42->AddPoint(E_pre, amp_filterfit);
 
-        g51->AddPoint(T_min, E_pre);
+        // g51->AddPoint(T_min, E_pre);
         g52->AddPoint(DT, RT);
 
 		if(isWrite) cutTree->Fill();
@@ -161,6 +161,7 @@ void cutTree(){
 
 		TCanvas *ch2 = new TCanvas("Baseline Slope hist", "", 0, 0, 800, 600);
 		hamp3->Draw("SAME");
+
 		TCanvas *ch3 = new TCanvas("Baseline RMS hist", "", 0, 0, 800, 600);
 		hamp2->Draw("SAME");
 
@@ -221,3 +222,18 @@ void cutTree(){
 	
 }
 
+
+bool lineCut(double x, double y, std::vector<double> xn, std::vector<double> yn){
+
+	if (x < xn[0]) return true;
+	for(size_t i = 0;i < xn.size() - 1;i++){
+		if(x < xn[i + 1]){
+			double k = (yn[i+1] - yn[i]) / (xn[i+1] - xn[i]);
+			double b = yn[i] - k * xn[i];
+
+			if(y >= k * x + b) return true;
+			else return false;
+		}
+	}
+	return true;
+}

@@ -92,7 +92,15 @@
         "calib.C": "cpp",
         "tt.C": "cpp",
         "light.C": "cpp",
-        "cutTree.C": "cpp"
+        "cutTree.C": "cpp",
+        "cassert": "cpp",
+        "cerrno": "cpp",
+        "cfloat": "cpp",
+        "climits": "cpp",
+        "ios": "cpp",
+        "locale": "cpp",
+        "queue": "cpp",
+        "anaCut.C": "cpp"
     }
 
 
