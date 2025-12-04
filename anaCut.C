@@ -15,7 +15,6 @@
 void anaCut(){
 
 	TString folderName = MYFOLDERNAME; 
-
 	READ_CUT_TREE
 
 	TH1D *hist_E = new TH1D("Energy",";Energy(MeV);Counts",50, 5.39, 5.43);
@@ -39,7 +38,6 @@ void anaCut(){
 
 		// if(correlation < 0.999) continue;
 		if (E < 5.39 || E > 5.43) continue;
-		// if (BL_slope < -0.1 || BL_slope > 0.1) continue;
 
 		hist_E->Fill(E);
 		hist_BL_slope->Fill(BL_slope);

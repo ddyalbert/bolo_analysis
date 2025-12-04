@@ -9,7 +9,8 @@
 // #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/" 	
 // #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/" 
 // #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/" 
-#define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_fitTemp/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_fitTemp/data/" 
+#define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/uHfL_WTh_CS/heat/data/" 
 
 
 #endif

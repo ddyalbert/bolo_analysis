@@ -90,3 +90,25 @@
 
 
 #endif
+
+
+#ifndef READ_LIGHT_TREE
+#define READ_LIGHT_TREE \
+	Double_t E_L; \
+	Double_t T_min_L, DT_L, RT_L, BL_RMS_L, correlation_L, chi2_L;\
+    \
+	TFile *lightFile = new TFile(folderName_L + "../cutTree.root","READ");\
+	if(!lightFile->IsOpen()){\
+		std::cout << "Cannot open light file!" << std::endl;\
+		return;\
+	}\
+	TTree *lightTree = (TTree*) lightFile->Get("cutTree");\
+	lightTree->SetBranchAddress("E", &E_L);\
+	lightTree->SetBranchAddress("T_min", &T_min_L);\
+	lightTree->SetBranchAddress("DT", &DT_L);\
+	lightTree->SetBranchAddress("RT", &RT_L);\
+	lightTree->SetBranchAddress("BL_RMS", &BL_RMS_L);\
+	lightTree->SetBranchAddress("correlation", &correlation_L);\
+	lightTree->SetBranchAddress("chi2", &chi2_L);
+
+#endif

@@ -30,7 +30,7 @@ void ADC_hist(bool isWriteTree = false){
 	TGraph *g4 = new TGraph();
 	TGraph *g5 = new TGraph();
  
-	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",250,0, 6E6);
+	TH1D *hamp1 = new TH1D("hamp1","Amplitude;ADC;Counts",1000,0, 5E6);
 
 
 
@@ -60,9 +60,9 @@ void ADC_hist(bool isWriteTree = false){
 
 	TFile *paraFile = new TFile(folderName + "../dataInfo.root", "RECREATE");
 
-	Int_t sampling = 2000;
+	Int_t sampling = 5000;
 	time = time/sampling/3600;
-	Double_t pp = 2.0545E-6; // energy_byEyes = pp * ADC
+	Double_t pp = 2.067e-6; // energy_byEyes = pp * ADC
 
 	TParameter<Double_t> pp_para("preCalibCoff", pp);
 	TParameter<Double_t> time_para("dataLength(h)", time);
@@ -76,24 +76,26 @@ void ADC_hist(bool isWriteTree = false){
 
 	std::cout << "time = " << time << std::endl;
 
-    TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1000, 600);
-	ch1->SetLogy();
-    hamp1->Draw("HIST");
+	if(!isWriteTree){
+		TCanvas *ch1 = new TCanvas("ch1", "", 0, 0, 1000, 600);
+		// ch1->SetLogy();
+		hamp1->Draw("HIST");
 
-	TCanvas *c1 = new TCanvas("c1", "c1", 0, 0, 800, 600);
-	g1->Draw("AP");
-	g1->SetTitle(";Amplitude(ADC);Correlation");
-	TCanvas *c2 = new TCanvas("c2", "c2", 0, 0, 800, 600);
-	g2->Draw("AP");
-	g2->SetTitle(";Amplitude(ADC);Chi2");
-	TCanvas *c3 = new TCanvas("c3", "c3", 0, 0, 800, 600);
-	g3->Draw("AP");
-	g3->SetTitle(";Amplitude(ADc);RiseTime");
-	TCanvas *c4 = new TCanvas("c4", "c4", 0, 0, 800, 600);
-	g4->Draw("AP");
-	g4->SetTitle(";Amplitude(ADC);DecayTime");	
-	TCanvas *c5 = new TCanvas("c5", "c5", 0, 0, 800, 600);
-	g5->Draw("AP");
-	g5->SetTitle(";Amp(ADC);Amp_raw(ADC)");	
+		TCanvas *c1 = new TCanvas("c1", "c1", 0, 0, 800, 600);
+		g1->Draw("AP");
+		g1->SetTitle(";Amplitude(ADC);Correlation");
+		TCanvas *c2 = new TCanvas("c2", "c2", 0, 0, 800, 600);
+		g2->Draw("AP");
+		g2->SetTitle(";Amplitude(ADC);Chi2");
+		TCanvas *c3 = new TCanvas("c3", "c3", 0, 0, 800, 600);
+		g3->Draw("AP");
+		g3->SetTitle(";Amplitude(ADc);RiseTime");
+		TCanvas *c4 = new TCanvas("c4", "c4", 0, 0, 800, 600);
+		g4->Draw("AP");
+		g4->SetTitle(";Amplitude(ADC);DecayTime");	
+		TCanvas *c5 = new TCanvas("c5", "c5", 0, 0, 800, 600);
+		g5->Draw("AP");
+		g5->SetTitle(";Amp(ADC);Amp_raw(ADC)");
+	}	
 
 }

@@ -38,7 +38,7 @@ void cutTree(bool isWrite = false){
 	TH1D *hamp2 = new TH1D("hamp2",";Baseline Slope(V/s);Counts",500, -2, 2);
 	TH1D *hamp3 = new TH1D("hamp3",";Baseline RMS(mV);Counts",100,0,10);
 
-	float DTMax = 30, RTMax = 20, binWidth = 0.5;
+	float DTMax = 30, RTMax = 20, binWidth = 0.2;
 	TH2D *hamp4 = new TH2D("hamp4",";DecayTime(ms);RiseTime(ms)",DTMax/binWidth,0,DTMax,RTMax/binWidth,0,RTMax);
 
 	TGraph *g11 = new TGraph();
@@ -73,8 +73,10 @@ void cutTree(bool isWrite = false){
 	}
 	
 
-	std::vector<double> xn{0,     0.025, 0.050, 0.100, 0.200 ,0.400, 0.800, 3.000, 5.550, 8.000};
-	std::vector<double> yn{0.920, 0.920, 0.960, 0.985, 0.993, 0.996, 0.997, 0.996, 0.997, 0.999};
+	std::vector<double> xn{0,     0.025, 0.050, 0.100, 0.200 ,0.400, 0.8000, 3.0000, 5.5500, 8.0000};
+	std::vector<double> yn{0.920, 0.920, 0.976, 0.990, 0.994, 0.997, 0.9987, 0.9984, 0.9991, 0.9998};
+	TGraph *glines = new TGraph(xn.size(), &xn[0], &yn[0]);
+
 
 	int n = T1->GetEntries();
 	int k = 0;
@@ -86,27 +88,30 @@ void cutTree(bool isWrite = false){
 
 		// cut events ----------------------------------------------
 
-		if(correlation < 0.994) continue;
+		// if(correlation < 0.994) continue;
 		// if(Chi2filtered > 0.85 || Chi2filtered < 0.77) continue;
 
 		Amp = amp_filterfit * Amp_filtered;
-		E_pre = pp * Amp;
+		E_pre = pp * Amp; 
+		if(E_pre >= 8) continue;
+		if(!lineCut(E_pre, correlation, xn, yn)) continue;
+
 		BL_RMS = 5000.0/pow(2,22) * bl_RMS;
 		BL_slope = 5.0/pow(2,22) * bl_slope * sampling;
+
+		if(BL_RMS > 2) continue;
+		if(BL_slope < -0.4 || BL_slope > 0.4) continue;
+		
+
 		DT = 1000.0/sampling * DecayTime;
 		RT = 1000.0/sampling * RiseTime;
 
-		if(E_pre >= 8) continue;
-		if(BL_RMS > 4) continue;
-		// if(!lineCut(E_pre, correlation, xn, yn)) continue;
+		if(DT < 9.5 || DT > 11.5) continue;
+		if(RT < 4.2 || RT > 5.8) continue;
 
-		if(DT < 9.5 || DT > 12) continue;
-		if(RT < 4 || RT > 6) continue;
-
-		if(BL_slope < -0.4 || BL_slope > 0.5) continue;
 
 		BL_V = 5.0/pow(2,22) * Baseline - 10;
-		T_min = MaxPos/sampling/60;
+		T_min = 1.0 * MaxPos/sampling/60;
 
 		hamp1->Fill(E_pre);
 		hamp2->Fill(BL_slope);
@@ -156,8 +161,11 @@ void cutTree(bool isWrite = false){
 		g23->Draw("AP");
 		g23->SetTitle(";Energy(MeV);Chi2");
 		TCanvas *c24 = new TCanvas("Energy-Correlation", "c24", 0, 0, 800, 600);
+		// g24->SetTitle(";Energy(MeV);Correlation");
+		glines->SetLineColor(kRed);
 		g24->Draw("AP");
-		g24->SetTitle(";Energy(MeV);Correlation");
+		glines->Draw("SAME");
+		c24->Update();
 
 		// TCanvas *c31 = new TCanvas("Baseline-Energy", "c31", 0, 0, 800, 600);
 		// g31->Draw("AP");
