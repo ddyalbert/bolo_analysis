@@ -39,8 +39,9 @@ void singleData(TString folderName, TH1D *hamp1, double *pp, bool isWriteTree){
     T1->SetBranchAddress("E", &E); 
 
 	double EE;
+	TFile *calibFile = new TFile(folderName + "../calibration.root", "RECREATE");
 	TTree *calibTree = new TTree("calibTree", "calibTree");
-	calibTree->Branch("E", &EE, "E/D");
+	if(isWriteTree) calibTree->Branch("E", &EE, "E/D");
 	
     int n = T1->GetEntries();
 	for(int i = 0;i < n;i ++){
@@ -49,12 +50,11 @@ void singleData(TString folderName, TH1D *hamp1, double *pp, bool isWriteTree){
 		hamp1->Fill(EE);
 		if(isWriteTree) calibTree->Fill();
 	}
-	f1->Close();
 
 	TVectorD pp_vec(3, pp);
-	TFile *calibFile = new TFile(folderName + "../calibration.root", "RECREATE");
-	if(isWriteTree) calibTree->Write();
-	pp_vec.Write("calib_coff");
-	calibFile->Close();
+	if(isWriteTree) {
+		calibTree->Write();
+		pp_vec.Write("calib_coff");
+	}
 
 }

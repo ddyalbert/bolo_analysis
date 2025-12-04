@@ -12,7 +12,7 @@
             "args": [
                 "-l",
                 "-q",
-                "fitTemp.C+g"
+                "anaCut.C+g"
             ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

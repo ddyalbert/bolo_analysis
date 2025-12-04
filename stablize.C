@@ -13,17 +13,11 @@
 #include "TSpectrum.h"
 #include "TH2D.h"
 
-void stablize(){
+#include "settingMacros.h"
 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"; 
+void stablize(bool isWrite = false){
+
+	TString folderName = MYFOLDERNAME; 
 
     Double_t        E_pre; 
     Double_t        BL_V;
@@ -53,22 +47,24 @@ void stablize(){
 
 	double E;
 	TTree *stablizeTree = new TTree("stablizeTree", "stablizeTree");
-	stablizeTree->Branch("E", &E, "E/D");
+	if(isWrite) stablizeTree->Branch("E", &E, "E/D");
 
     // -------------------------------------------------------------------------
 	TH1D *hamp1 = new TH1D("hamp1","Calibration;Energy(MeV);Counts",200,0,8);
 	TGraph *g1 = new TGraph();
 	
+	double dE = 0.05;
 	int n = T1->GetEntries();
 	for(int i = 0;i < n;i ++){
 		T1->GetEntry(i);
-
-		E = E_pre * Ef / (kk * BL_V + aa);
-		stablizeTree->Fill();
+		if(isWrite){
+			E = E_pre * Ef / (kk * BL_V + aa);
+			stablizeTree->Fill();
+		}
 	
 		if(E_pre < 4.9 || E_pre > 5.6) continue;
-		if(E_pre < kk * BL_V + aa - 0.05) continue;
-		if(E_pre > kk * BL_V + aa + 0.05) continue;
+		if(E_pre < kk * BL_V + aa - dE) continue;
+		if(E_pre > kk * BL_V + aa + dE) continue;
 
 		g1->AddPoint(BL_V, E_pre);
 		hamp1->Fill(E_pre);
@@ -96,7 +92,7 @@ void stablize(){
 	aa_para.SetVal(ff1->GetParameter(1));
 
 	TFile *stablizeFile = new TFile(folderName + "../stablize.root","RECREATE");
-	stablizeTree->Write();
+	if(isWrite) stablizeTree->Write();
 	Ef_para.Write();
 	kk_para.Write();	
 	aa_para.Write();

@@ -13,21 +13,14 @@
 #include "TParameter.h"
 
 #include "myMacros.h"
+#include "settingMacros.h"
 
 // 第一步执行，用于绘制ADC直方图，并且初步肉眼定义一个刻度系数pp
 // 如果实在没有参考峰，请更改pp, 将感兴趣的ADC范围缩放到[0,8]
 
-void ADC_hist(){
+void ADC_hist(bool isWriteTree = false){
 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/fHuL_WTh_CS/light/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_OS/data/"; 
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1103/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Na22_30h_0317/data/"; 
-
+	TString folderName = MYFOLDERNAME;
 	READ_RAW_TREE
 
 	// 绘图 ----------------------------------------------------------------------------
@@ -69,14 +62,16 @@ void ADC_hist(){
 
 	Int_t sampling = 2000;
 	time = time/sampling/3600;
-	Double_t pp = 2.03706E-6; // energy_byEyes = pp * ADC
+	Double_t pp = 2.0545E-6; // energy_byEyes = pp * ADC
 
 	TParameter<Double_t> pp_para("preCalibCoff", pp);
 	TParameter<Double_t> time_para("dataLength(h)", time);
 	TParameter<Int_t> sampling_para("sampling", sampling);
-	pp_para.Write();
-	time_para.Write();
-	sampling_para.Write();
+	if(isWriteTree){
+		pp_para.Write();
+		time_para.Write();
+		sampling_para.Write();
+	}
 	paraFile->Close();
 
 	std::cout << "time = " << time << std::endl;

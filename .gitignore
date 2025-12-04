@@ -40,3 +40,9 @@
 
 # debug information files
 *.dwo
+
+# root files
+*.root
+
+#test files
+test.C

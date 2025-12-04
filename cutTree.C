@@ -13,21 +13,14 @@
 #include "TParameter.h"
 
 #include "myMacros.h"
+#include "settingMacros.h"
 
 bool lineCut(double x, double y, std::vector<double> xn, std::vector<double> yn);
 void cutTree(bool isWrite = false){
 
 	// gROOT->SetBatch(kTRUE);
+	TString folderName = MYFOLDERNAME;
 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"; 
 	READ_RAW_TREE
 
 	TFile *paraFile = new TFile(folderName + "../dataInfo.root", "READ");
@@ -41,9 +34,12 @@ void cutTree(bool isWrite = false){
 
 	// 绘图 ----------------------------------------------------------------------------
 
-	TH1D *hamp1 = new TH1D("hamp1",";Energy(MeV);Counts",200,0,3);
-	TH1D *hamp2 = new TH1D("hamp2",";Baseline Slope;Counts",500, -1000, 1000);
+	TH1D *hamp1 = new TH1D("hamp1",";Energy(MeV);Counts",1000,0,8);
+	TH1D *hamp2 = new TH1D("hamp2",";Baseline Slope(V/s);Counts",500, -2, 2);
 	TH1D *hamp3 = new TH1D("hamp3",";Baseline RMS(mV);Counts",100,0,10);
+
+	float DTMax = 30, RTMax = 20, binWidth = 0.5;
+	TH2D *hamp4 = new TH2D("hamp4",";DecayTime(ms);RiseTime(ms)",DTMax/binWidth,0,DTMax,RTMax/binWidth,0,RTMax);
 
 	TGraph *g11 = new TGraph();
 	TGraph *g21 = new TGraph();
@@ -56,12 +52,11 @@ void cutTree(bool isWrite = false){
 	TGraph *g41 = new TGraph();
 	TGraph *g42 = new TGraph();
 	TGraph *g51 = new TGraph();
-	TGraph *g52 = new TGraph();
 
 
 	// cutTree ----------------------------------------------------------------------------
 	
-	double E_pre, BL_V, T_min, DT, RT, Amp, BL_RMS;
+	double E_pre, BL_V, T_min, DT, RT, Amp, BL_RMS, BL_slope;
 	TTree *cutTree = new TTree("cutTree", "cutTree");
 
 	if(isWrite){
@@ -74,11 +69,12 @@ void cutTree(bool isWrite = false){
 		cutTree->Branch("RT", &RT, "RT/D");
 		cutTree->Branch("correlation", &correlation, "correlation/D");
 		cutTree->Branch("chi2", &Chi2filtered, "chi2/D");
+		cutTree->Branch("BL_slope", &BL_slope, "BL_slope/D");
 	}
 	
 
-	std::vector<double> xn{0.00,0.25,0.50};
-	std::vector<double> yn{0.86,0.86,0.96};
+	std::vector<double> xn{0,     0.025, 0.050, 0.100, 0.200 ,0.400, 0.800, 3.000, 5.550, 8.000};
+	std::vector<double> yn{0.920, 0.920, 0.960, 0.985, 0.993, 0.996, 0.997, 0.996, 0.997, 0.999};
 
 	int n = T1->GetEntries();
 	int k = 0;
@@ -89,67 +85,49 @@ void cutTree(bool isWrite = false){
 		if(RiseTime <= 0 || DecayTime <= 0) continue;
 
 		// cut events ----------------------------------------------
+
+		if(correlation < 0.994) continue;
+		// if(Chi2filtered > 0.85 || Chi2filtered < 0.77) continue;
+
 		Amp = amp_filterfit * Amp_filtered;
 		E_pre = pp * Amp;
 		BL_RMS = 5000.0/pow(2,22) * bl_RMS;
+		BL_slope = 5.0/pow(2,22) * bl_slope * sampling;
 		DT = 1000.0/sampling * DecayTime;
 		RT = 1000.0/sampling * RiseTime;
 
-		// if(E_pre < 5.25 || E_pre > 5.5) continue;
-		if(correlation < 0.95) continue;
-		if(E_pre > 8) continue;
+		if(E_pre >= 8) continue;
+		if(BL_RMS > 4) continue;
+		// if(!lineCut(E_pre, correlation, xn, yn)) continue;
 
+		if(DT < 9.5 || DT > 12) continue;
+		if(RT < 4 || RT > 6) continue;
 
-		if(Chi2filtered > 0.84 || Chi2filtered < 0.78) continue;
-		if(bl_slope < -150 || bl_slope > 200) continue;
-		if(BL_RMS > 3 ) continue;
+		if(BL_slope < -0.4 || BL_slope > 0.5) continue;
 
-		if(DT < 8 || DT > 12) continue;
-		if(RT < 3 || RT > 6) continue;
-
-		if(bl_RMS > 2000 ) continue;
-
-
-		
 		BL_V = 5.0/pow(2,22) * Baseline - 10;
-		
 		T_min = MaxPos/sampling/60;
 
-
-
 		hamp1->Fill(E_pre);
-
-		hamp2->Fill(bl_slope);
+		hamp2->Fill(BL_slope);
 		hamp3->Fill(BL_RMS);
-
-		// outfile << MaxPos << " " << Amp_raw << " " << Amp_filtered << " " << E_pre << std::endl;
+		hamp4->Fill(DT,RT);
 
 		// g11->AddPoint(T_min, BL_V);
-
 		g21->AddPoint(E_pre, RT);
 		g22->AddPoint(E_pre, DT);
 		g23->AddPoint(E_pre, Chi2filtered);
 		g24->AddPoint(E_pre, correlation);
-
 		g31->AddPoint(BL_V, E_pre);
 		// g32->AddPoint(BL_V, RiseTime);
 		// g33->AddPoint(BL_V, DecayTime);
-
 		g41->AddPoint(Amp_filtered, Amp_raw);
 		// g42->AddPoint(E_pre, amp_filterfit);
-
         // g51->AddPoint(T_min, E_pre);
-        g52->AddPoint(DT, RT);
 
 		if(isWrite) cutTree->Fill();
 		
 		k++;
-	}
-
-	if(isWrite){
-		TFile *cutFile = new TFile(folderName + "../cutTree.root", "RECREATE");
-		cutTree->Write();
-		cutFile->Close();
 	}
 
 	if (!isWrite){
@@ -159,16 +137,14 @@ void cutTree(bool isWrite = false){
 		hamp1->Draw("SAME");    
 		hamp1->SetLineColor(kBlue);
 
-		TCanvas *ch2 = new TCanvas("Baseline Slope hist", "", 0, 0, 800, 600);
+		TCanvas *ch2 = new TCanvas("Baseline Slope hist", "", 0, 0, 900, 600);
 		hamp3->Draw("SAME");
-
-		TCanvas *ch3 = new TCanvas("Baseline RMS hist", "", 0, 0, 800, 600);
+		TCanvas *ch3 = new TCanvas("Baseline RMS hist", "", 0, 0, 900, 600);
 		hamp2->Draw("SAME");
 
-
-		TCanvas *c11 = new TCanvas("Time-Baseline", "c11", 0, 0, 800, 600);
-		g11->Draw("AP");
-		g11->SetTitle(";Time(min);Baseline(V)");
+		// TCanvas *c11 = new TCanvas("Time-Baseline", "c11", 0, 0, 800, 600);
+		// g11->Draw("AP");
+		// g11->SetTitle(";Time(min);Baseline(V)");
 
 		TCanvas *c21 = new TCanvas("Energy-RiseTime", "c21", 0, 0, 800, 600);
 		g21->Draw("AP");
@@ -183,9 +159,9 @@ void cutTree(bool isWrite = false){
 		g24->Draw("AP");
 		g24->SetTitle(";Energy(MeV);Correlation");
 
-		TCanvas *c31 = new TCanvas("Baseline-Energy", "c31", 0, 0, 800, 600);
-		g31->Draw("AP");
-		g31->SetTitle(";Baseline(V);Energy(MeV)");
+		// TCanvas *c31 = new TCanvas("Baseline-Energy", "c31", 0, 0, 800, 600);
+		// g31->Draw("AP");
+		// g31->SetTitle(";Baseline(V);Energy(MeV)");
 		// TCanvas *c32 = new TCanvas("Baseline-RiseTime", "c32", 0, 0, 800, 600);
 		// g32->Draw("AP");
 		// g32->SetTitle(";Baseline(V);RiseTime");
@@ -208,17 +184,23 @@ void cutTree(bool isWrite = false){
 		// g51->Draw("AP");
 		// g51->SetTitle(";Time(min);Energy(MeV)");
 
-		TCanvas *c52 = new TCanvas("DecayTime-RiseTime", "c52", 0, 0, 800, 600);
-		g52->Draw("AP");
-		g52->SetTitle(";DecayTime(ms);RiseTime(ms)");	
+		TCanvas *ch4 = new TCanvas("DecayTime-RiseTime hist", "", 0, 0, 800, 600);
+		hamp4->SetStats(0);
+		hamp4->Draw("COLZ");
 
+	}
+
+
+	if(isWrite){
+		TFile *cutFile = new TFile(folderName + "../cutTree.root", "RECREATE");
+		cutTree->Write();
+		cutFile->Close();
 	}
 
 	f1->Close();
 
 	std::cout << "Total events = " << n << std::endl;
 	std::cout << "Cut events = " << k << std::endl;
-	
 	
 }
 

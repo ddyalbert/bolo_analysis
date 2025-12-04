@@ -49,3 +49,44 @@
     T1->SetBranchAddress("correlation", &correlation);
 
 #endif
+
+
+#ifndef READ_CUT_TREE
+#define READ_CUT_TREE \
+	Double_t E_pre, E; \
+	Double_t BL_V, T_min, DT, RT, BL_RMS, correlation, chi2, BL_slope;\
+    \
+	TFile *cutFile = new TFile(folderName + "../cutTree.root","READ");\
+	if(!cutFile->IsOpen()){\
+		std::cout << "Cannot open cutTree file!" << std::endl;\
+		return;\
+	}\
+	TTree *cutTree = (TTree*) cutFile->Get("cutTree");\
+	cutTree->SetBranchAddress("E", &E_pre);\
+	cutTree->SetBranchAddress("BL_V", &BL_V);\
+	cutTree->SetBranchAddress("T_min", &T_min);\
+	cutTree->SetBranchAddress("DT", &DT);\
+	cutTree->SetBranchAddress("RT", &RT);\
+	cutTree->SetBranchAddress("BL_RMS", &BL_RMS);\
+	cutTree->SetBranchAddress("correlation", &correlation);\
+	cutTree->SetBranchAddress("chi2", &chi2);\
+	cutTree->SetBranchAddress("BL_slope", &BL_slope);\
+    \
+	TFile *stablizeFile = new TFile(folderName + "../stablize.root","READ"); \
+    TTree *stablizeTree = NULL; \
+	if(!stablizeFile->IsOpen()){ \
+		std::cout << "Cannot open stablize file!" << std::endl;\
+	    stablizeTree = cutTree; \
+	}else{ \
+        stablizeTree = (TTree*) stablizeFile->Get("stablizeTree"); \
+    }\
+    stablizeTree->SetBranchAddress("E", &E);\
+    \
+    if(cutTree->GetEntries() != stablizeTree->GetEntries()){\
+		std::cout << "cutTree and stablizeTree have different number of entries!" << std::endl;\
+		return;\
+	}
+
+
+
+#endif

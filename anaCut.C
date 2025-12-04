@@ -1,88 +1,73 @@
 #include "TF1.h"
 #include "TFile.h"
-#include "TH1D.h"
+#include "TH1.h"
 #include "TCanvas.h"
 #include "TGraph.h"
 #include "TTree.h"
 #include "TVectorD.h"
+#include "TH2.h"
+
+#include "myMacros.h"
+#include "settingMacros.h"
+#include "fitFunc.h"
+
 
 void anaCut(){
 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/"; 
-	// TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/"; 	
-	TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"; 
+	TString folderName = MYFOLDERNAME; 
 
-	Double_t E_pre, E;
-	Double_t BL_V, T_min, DT, RT, BL_RMS, correlation, chi2;
+	READ_CUT_TREE
 
-	TFile *cutFile = new TFile(folderName + "../cutTree.root","READ");
-	if(!cutFile->IsOpen()){
-		std::cout << "Cannot open cutTree file!" << std::endl;
-		return;
-	}
-	TTree *cutTree = (TTree*) cutFile->Get("cutTree");
-	cutTree->SetBranchAddress("E", &E_pre);
-	cutTree->SetBranchAddress("BL_V", &BL_V);
-	cutTree->SetBranchAddress("T_min", &T_min);
-	cutTree->SetBranchAddress("DT", &DT);
-	cutTree->SetBranchAddress("RT", &RT);
-	cutTree->SetBranchAddress("BL_RMS", &BL_RMS);
-	cutTree->SetBranchAddress("correlation", &correlation);
-	cutTree->SetBranchAddress("chi2", &chi2);
+	TH1D *hist_E = new TH1D("Energy",";Energy(MeV);Counts",50, 5.39, 5.43);
 
-	TFile *stablizeFile = new TFile(folderName + "../stablize.root","READ"); 
-	if(!stablizeFile->IsOpen()){
-		std::cout << "Cannot open stablize file!" << std::endl;
-		return;
-	}
-	TTree *stablizeTree = (TTree*) stablizeFile->Get("stablizeTree"); 
-    stablizeTree->SetBranchAddress("E", &E); 
-
-
-	TH1D *hist_E = new TH1D("Energy",";Energy(MeV);Counts",1000,0,8);
+	TH1D *hist_BL_slope = new TH1D("BL_slope",";BL_slope(V/s);Counts",100, -1, 1);
+	TH1D *hist_BL_RMS = new TH1D("BL_RMS",";BL_RMS(mV);Counts",100, 0, 10);	
+	
+	float DTMax = 15, RTMax = 10, binWidth = 0.5;
+	TH2D *hamp4 = new TH2D("hamp4",";DecayTime(ms);RiseTime(ms)",DTMax/binWidth,0,DTMax,RTMax/binWidth,0,RTMax);
 
 	TGraph *g21 = new TGraph();
 	TGraph *g22 = new TGraph();
 	TGraph *g23 = new TGraph();
 	TGraph *g24 = new TGraph();
 	TGraph *g25 = new TGraph();
-	TGraph *g31 = new TGraph();
 
     int n = cutTree->GetEntries();
-	if(n != stablizeTree->GetEntries()){
-		std::cout << "cutTree and stablizeTree have different number of entries!" << std::endl;
-		return;
-	}
 	for(int i = 0;i < n;i ++){
 		cutTree->GetEntry(i);
 		stablizeTree->GetEntry(i);
 
-
+		// if(correlation < 0.999) continue;
+		if (E < 5.39 || E > 5.43) continue;
+		// if (BL_slope < -0.1 || BL_slope > 0.1) continue;
 
 		hist_E->Fill(E);
+		hist_BL_slope->Fill(BL_slope);
+		hist_BL_RMS->Fill(BL_RMS);
+		hamp4->Fill(DT,RT);
 
 		g21->AddPoint(E, RT);
 		g22->AddPoint(E, DT);
 		g23->AddPoint(E, chi2);
 		g24->AddPoint(E, correlation);
 		g25->AddPoint(E, E_pre);
-		g31->AddPoint(DT, RT);
 
 	}
-	cutFile->Close();
-	stablizeFile->Close();
 
 
-	TCanvas *ch0 = new TCanvas("Energy hist", "ch0", 0, 0, 1000, 600);
-	ch0->SetLogy();
-	hist_E->Draw("");    
-	hist_E->SetLineColor(kBlue);
+
+	TCanvas *ch0 = new TCanvas("Energy_hist", "", 0, 0, 1000, 600);
+	// ch0->SetLogy();
+	hist_E->Draw();
+
+	TF1 *gausFit = new TF1("gausFit", lineGaus, 5.35, 5.43, 5);
+	gausFit->SetParameters(0.0, 0.0, 5.407, 0.01, 100 );
+	hist_E->Fit(gausFit, "R+");
+
+	TCanvas *ch1 = new TCanvas("BL_slope_hist", "", 0, 0, 900, 600);
+	hist_BL_slope->Draw();
+	TCanvas *ch2 = new TCanvas("BL_RMS_hist", "", 0, 0, 900, 600);
+	hist_BL_RMS->Draw();
 
 	TCanvas *c21 = new TCanvas("Energy-RiseTime", "c21", 0, 0, 800, 600);
 	g21->Draw("AP");
@@ -99,10 +84,10 @@ void anaCut(){
 	TCanvas *c25 = new TCanvas("Energy-E_pre", "c25", 0, 0, 800, 600);
 	g25->Draw("AP");	
 	g25->SetTitle(";Energy(MeV);Energy_pre(MeV)");
-	TCanvas *c31 = new TCanvas("DecayTime-RiseTime", "c31", 0, 0, 800, 600);
-	g31->Draw("AP");	
-	g31->SetTitle(";DecayTime(ms);RiseTime(ms)");
 
+	TCanvas *ch4 = new TCanvas("DecayTime-RiseTime hist", "", 0, 0, 800, 600);
+	hamp4->SetStats(0);
+	hamp4->Draw("COLZ");
 
 
 
