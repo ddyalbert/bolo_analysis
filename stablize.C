@@ -13,7 +13,7 @@
 #include "TSpectrum.h"
 #include "TH2D.h"
 
-#include "settingMacros.h"
+#include "myMacros.h"
 
 void stablize(bool isWrite = false){
 
@@ -21,12 +21,14 @@ void stablize(bool isWrite = false){
 
     Double_t        E_pre; 
     Double_t        BL_V;
+	Double_t        T_min;
     
     TFile *f1 = new TFile(folderName + "../cutTree.root","READ"); 
     TTree *T1 = (TTree*) f1->Get("cutTree"); 
     
     T1->SetBranchAddress("E", &E_pre); 
     T1->SetBranchAddress("BL_V", &BL_V);   
+	T1->SetBranchAddress("T_min", &T_min);
 	
 	// stablize coefficents 写入 ------------------------------------------------
 
@@ -53,7 +55,7 @@ void stablize(bool isWrite = false){
 	TH1D *hamp1 = new TH1D("hamp1","Calibration;Energy(MeV);Counts",200,0,8);
 	TGraph *g1 = new TGraph();
 	
-	double dE = 0.05;
+	double dE = 0.02;
 	int n = T1->GetEntries();
 	for(int i = 0;i < n;i ++){
 		T1->GetEntry(i);
@@ -61,7 +63,7 @@ void stablize(bool isWrite = false){
 			E = E_pre * Ef / (kk * BL_V + aa);
 			stablizeTree->Fill();
 		}
-	
+		if(T_min >= 60 * 24) continue;
 		if(E_pre < 4.9 || E_pre > 5.6) continue;
 		if(E_pre < kk * BL_V + aa - dE) continue;
 		if(E_pre > kk * BL_V + aa + dE) continue;

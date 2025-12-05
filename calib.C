@@ -16,7 +16,7 @@
 
 #include "fitFunc.h"
 #include "singleData.h"
-#include "settingMacros.h"
+#include "myMacros.h"
 
 
 using namespace TMath;

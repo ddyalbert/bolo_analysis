@@ -11,9 +11,9 @@
 #include "TSpectrum.h"
 #include "TH2D.h" 
 #include "TParameter.h"
+#include "TFile.h"
 
 #include "myMacros.h"
-#include "settingMacros.h"
 
 bool lineCut(double x, double y, std::vector<double> xn, std::vector<double> yn);
 void cutTree_light(bool isWrite = false){
@@ -95,7 +95,7 @@ void cutTree_light(bool isWrite = false){
 		Amp = amp_filterfit * Amp_filtered;
 		E_pre = pp * Amp; 
 		// if(E_pre < 1000) continue;
-		if(!lineCut(E_pre, correlation, xn, yn)) continue;
+		// if(!lineCut(E_pre, correlation, xn, yn)) continue;
 
 		BL_RMS = 5000.0/pow(2,22) * bl_RMS;
 		BL_slope = 5.0/pow(2,22) * bl_slope * sampling;
@@ -104,8 +104,8 @@ void cutTree_light(bool isWrite = false){
 		
 		DT = 1000.0/sampling * DecayTime;
 		RT = 1000.0/sampling * RiseTime;
-		if(DT < 3.5 || DT > 5.2) continue;
-		if(RT < 0.8 || RT > 1.2) continue;
+		// if(DT < 3.5 || DT > 5.2) continue;
+		// if(RT < 0.8 || RT > 1.2) continue;
 
 
 		BL_V = 5.0/pow(2,22) * Baseline - 10;

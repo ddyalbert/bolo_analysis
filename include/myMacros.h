@@ -1,6 +1,22 @@
 #include "TTree.h"
 #include "TFile.h"
 
+#ifndef MYFOLDERNAME
+
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/" 	
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/" 
+#define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_fitTemp/data/" 
+// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/uHfL_WTh_CS/heat/data/" 
+
+#endif
+
 # ifndef READ_RAW_TREE
 # define READ_RAW_TREE	\
 	Long64_t        MaxPos; \
@@ -72,20 +88,20 @@
 	cutTree->SetBranchAddress("chi2", &chi2);\
 	cutTree->SetBranchAddress("BL_slope", &BL_slope);\
     \
-	TFile *stablizeFile = new TFile(folderName + "../stablize.root","READ"); \
+    TFile *calibFile = new TFile(folderName + "../calibration.root", "READ");\
+    TTree *calibTree = NULL;\
+    TFile *stablizeFile = new TFile(folderName + "../stablize.root","READ"); \
     TTree *stablizeTree = NULL; \
-	if(!stablizeFile->IsOpen()){ \
-		std::cout << "Cannot open stablize file!" << std::endl;\
-	    stablizeTree = cutTree; \
-	}else{ \
-        stablizeTree = (TTree*) stablizeFile->Get("stablizeTree"); \
-    }\
-    stablizeTree->SetBranchAddress("E", &E);\
-    \
-    if(cutTree->GetEntries() != stablizeTree->GetEntries()){\
-		std::cout << "cutTree and stablizeTree have different number of entries!" << std::endl;\
-		return;\
-	}
+	if(!calibFile->IsOpen()){\
+		std::cout << "Cannot open calibration file!" << std::endl;\
+        if(!stablizeFile->IsOpen()){ \
+            std::cout << "Cannot open stablize file!" << std::endl;\
+            stablizeTree = cutTree; \
+        }else stablizeTree = (TTree*) stablizeFile->Get("stablizeTree"); \
+        calibTree = stablizeTree;\
+	}else calibTree = (TTree*) calibFile->Get("calibTree");\
+    calibTree->SetBranchAddress("E", &E);
+
 
 
 

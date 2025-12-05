@@ -8,7 +8,6 @@
 #include "TH2.h"
 
 #include "myMacros.h"
-#include "settingMacros.h"
 #include "fitFunc.h"
 
 struct coinStatus{
@@ -20,19 +19,21 @@ coinStatus coinLight(TTree *lightTree,double timeDelay, int istart, double& T_L,
 
 void coincidence()
 {
+    double timeDelay = 20.0/ 1000/ 60;
+
     TString folderName = MYFOLDERNAME; 
 	READ_CUT_TREE
     TString folderName_L = folderName + "../../light/data/";
     READ_LIGHT_TREE
 
-    TH1D *hist_E = new TH1D("Energy",";Energy(MeV);Counts",10000, 0, 8); 
+    TH1D *hist_E = new TH1D("Energy",";Energy(MeV);Counts",2000, 0, 8); 
+    TH1D *hist_Eraw = new TH1D("Energy",";Energy(MeV);Counts",2000, 0, 8); 
+
 
     //
 
-
     //-------------------------------------------------------------------------
 
-    double timeDelay = 10.0/ 1000/ 60;
     coinStatus status;
 
     int nL = lightTree->GetEntries();
@@ -42,6 +43,8 @@ void coincidence()
 
     for(int i = 0;i < n;i ++){
         cutTree->GetEntry(i);
+        stablizeTree->GetEntry(i);
+        hist_Eraw->Fill(E);
         if (iL != -1){
             status = coinLight(lightTree, timeDelay, iL, T_min_L, T_min, nL);
             iL = status.index_L;
@@ -52,7 +55,6 @@ void coincidence()
             continue;
         }
         
-        stablizeTree->GetEntry(i);
         hist_E->Fill(E);
     }
 
@@ -63,6 +65,9 @@ void coincidence()
     TCanvas *ch0 = new TCanvas("Energy_hist", "", 0, 0, 1000, 600);
     // ch0->SetLogy();
     hist_E->Draw();
+    hist_Eraw->Draw("SAME");
+    hist_E->SetLineColor(kRed);
+
 
 
 }
