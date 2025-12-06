@@ -72,7 +72,15 @@
         "locale": "cpp",
         "queue": "cpp",
         "set": "cpp"
-    }
+    },
+
+    "files.exclude": {
+        "**/*.so": true,
+        "**/*.d": true,
+        "**/*.pcm": true
+    },
+
+    "explorer.sortOrder": "modified", 
 
 
 

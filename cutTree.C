@@ -13,7 +13,6 @@
 #include "TParameter.h"
 
 #include "myMacros.h"
-#include "settingMacros.h"
 
 bool lineCut(double x, double y, std::vector<double> xn, std::vector<double> yn);
 void cutTree(bool isWrite = false){
