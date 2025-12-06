@@ -1,0 +1,3 @@
+root -l -q 'src/cuts.cc+'
+root -l -q 'src/events.cc+'
+root -l -q 'src/eventsIO.cc+'

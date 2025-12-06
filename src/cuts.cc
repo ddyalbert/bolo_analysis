@@ -4,7 +4,6 @@
 // ClassImp(cuts);
 
 ClassImp(cutPara<Long64_t>);
-ClassImp(cutPara<Short_t>);
 ClassImp(cutPara<Double_t>);
 ClassImp(cutPara<Float_t>);
 
@@ -78,36 +77,16 @@ Bool_t cutPara<T>::isPass(events* td) const
 
 // ================================================================================
 template <typename T>
-void cutPara<T>::setCut() {
+void cutPara<T>::cancelCut() {
     this->minEnable = false;
     this->maxEnable = false;
 }
 
-
 template <typename T>
-void cutPara<T>::setCut(T min, T max)
+Double_t cutPara<T>::getValue() const
 {
-    this->min = min;
-    this->max = max;
-    this->minEnable = true;
-    this->maxEnable = true;
+    return static_cast<Double_t>(this->value);
 }
-
-// template <typename T>
-// void cutPara<T>::setCut(T limit, Bool_t isMin)
-// {
-
-//     if (isMin){
-//         this->min = limit;
-//         this->minEnable = true;
-//         this->maxEnable = false;
-//     }
-//     else{
-//         this->max = limit;
-//         this->minEnable = false;
-//         this->maxEnable = true;
-//     }
-// }
 
 
 template <typename T>
@@ -120,4 +99,6 @@ void cutPara<T>::printCut() const
     std::cout << " ;" << std::endl;
 }
 
-
+template class cutPara<Long64_t>;
+template class cutPara<Double_t>;
+template class cutPara<Float_t>;

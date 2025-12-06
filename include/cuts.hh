@@ -14,9 +14,11 @@ public:
     TString treeName = "rawTree";
 
     virtual Bool_t isPass(events* td) const = 0;
-    virtual void setCut() = 0;
     virtual void printCut() const = 0;
     virtual void setBranch(events* td) = 0;
+    virtual void cancelCut() = 0;
+
+    virtual Double_t getValue() const = 0;
 
     ClassDef(cuts, 1 );
 };
@@ -46,12 +48,9 @@ public:
     Bool_t isPass(events* td) const override;
     void setBranch(events* td) override;
     
-    void setCut() override;
-    void setCut(T min, T max);
-    // void setCut(T limit, Bool_t isMin);
+    void cancelCut() override;
 
-    
-
+    Double_t getValue() const override;
     void printCut() const override;
 
     ClassDefOverride(cutPara, 1);

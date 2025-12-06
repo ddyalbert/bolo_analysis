@@ -21,7 +21,10 @@ public:
     ~events();
 
     TString folderName;
-    TString BINFile;
+    TString BINFileName;
+    TString objFileName;
+
+
     Int_t sampling = 5000;
     Float_t time_h = 0;
 
@@ -71,7 +74,7 @@ public:
 
 
 
-    void setCutPara();
+    // void setCutPara();
 
     ClassDef(events, 1);
 };

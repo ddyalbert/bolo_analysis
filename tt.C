@@ -1,6 +1,7 @@
 #include "events.hh"
-#include "cuts.hh"
+// #include "cuts.hh"
 #include "TFile.h"
+#include "TDictionary.h"
 
 
 #ifndef MYFOLDERNAME
@@ -20,7 +21,11 @@
 
 void tt()
 {
-    events td;   // TFile *f = new TFile("test.root", "recreate");
+    TFile *f = new TFile("./objInfo.root", "UPDATE");
+
+    TDirectory *dir = f->GetDirectory("rawCutPara");
+
+     // TFile *f = new TFile("test.root", "recreate");
     // td.rawTree->Write();
     // f->Close();
 }

@@ -11,48 +11,48 @@ ClassImp(events);
 events::events()
 {
 
-    // this->rawCutPara["MaxPos"]          = new cutPara<Long64_t>("MaxPos", "rawTree");
-    // this->rawCutPara["Baseline"]        = new cutPara<Double_t>("Baseline", "rawTree");
-    // this->rawCutPara["Amp_raw"]         = new cutPara<Double_t>("Amp_raw", "rawTree");
-    // this->rawCutPara["Amp_filtered"]    = new cutPara<Float_t>("Amp_filtered", "rawTree");
-    // this->rawCutPara["RiseTime"]        = new cutPara<Short_t>("RiseTime", "rawTree");
-    // this->rawCutPara["DecayTime"]       = new cutPara<Short_t>("DecayTime", "rawTree");
-    // this->rawCutPara["TVL"]             = new cutPara<Double_t>("TVL", "rawTree");
-    // this->rawCutPara["TVR"]             = new cutPara<Double_t>("TVR", "rawTree");
-    // this->rawCutPara["Chi2raw"]         = new cutPara<Double_t>("Chi2raw", "rawTree");
-    // this->rawCutPara["Chi2filtered"]    = new cutPara<Double_t>("Chi2filtered", "rawTree");
-    // this->rawCutPara["amp_rawfit"]      = new cutPara<Double_t>("amp_rawfit", "rawTree");    
-    // this->rawCutPara["bl_rawfit"]       = new cutPara<Double_t>("bl_rawfit", "rawTree");
-    // this->rawCutPara["lstsq_rawfit"]    = new cutPara<Double_t>("lstsq_rawfit", "rawTree");
-    // this->rawCutPara["amp_filterfit"]   = new cutPara<Double_t>("amp_filterfit", "rawTree");
-    // this->rawCutPara["bl_filterfit"]    = new cutPara<Double_t>("bl_filterfit", "rawTree");
-    // this->rawCutPara["lstsq_filterfit"] = new cutPara<Double_t>("lstsq_filterfit", "rawTree");
-    // this->rawCutPara["bl_RMS"]          = new cutPara<Double_t>("bl_RMS", "rawTree");
-    // this->rawCutPara["bl_slope"]        = new cutPara<Double_t>("bl_slope", "rawTree");
-    // this->rawCutPara["bl_chi2"]         = new cutPara<Double_t>("bl_chi2", "rawTree");
-    // this->rawCutPara["correlation"]     = new cutPara<Double_t>("correlation", "rawTree");
+    this->rawCutPara["MaxPos"]          = new cutPara<Long64_t>("MaxPos", "rawTree");
+    this->rawCutPara["Baseline"]        = new cutPara<Double_t>("Baseline", "rawTree");
+    this->rawCutPara["Amp_raw"]         = new cutPara<Double_t>("Amp_raw", "rawTree");
+    this->rawCutPara["Amp_filtered"]    = new cutPara<Float_t>("Amp_filtered", "rawTree");
+    this->rawCutPara["RiseTime"]        = new cutPara<Long64_t>("RiseTime", "rawTree");
+    this->rawCutPara["DecayTime"]       = new cutPara<Long64_t>("DecayTime", "rawTree");
+    this->rawCutPara["TVL"]             = new cutPara<Double_t>("TVL", "rawTree");
+    this->rawCutPara["TVR"]             = new cutPara<Double_t>("TVR", "rawTree");
+    this->rawCutPara["Chi2raw"]         = new cutPara<Double_t>("Chi2raw", "rawTree");
+    this->rawCutPara["Chi2filtered"]    = new cutPara<Double_t>("Chi2filtered", "rawTree");
+    this->rawCutPara["amp_rawfit"]      = new cutPara<Double_t>("amp_rawfit", "rawTree");    
+    this->rawCutPara["bl_rawfit"]       = new cutPara<Double_t>("bl_rawfit", "rawTree");
+    this->rawCutPara["lstsq_rawfit"]    = new cutPara<Double_t>("lstsq_rawfit", "rawTree");
+    this->rawCutPara["amp_filterfit"]   = new cutPara<Double_t>("amp_filterfit", "rawTree");
+    this->rawCutPara["bl_filterfit"]    = new cutPara<Double_t>("bl_filterfit", "rawTree");
+    this->rawCutPara["lstsq_filterfit"] = new cutPara<Double_t>("lstsq_filterfit", "rawTree");
+    this->rawCutPara["bl_RMS"]          = new cutPara<Double_t>("bl_RMS", "rawTree");
+    this->rawCutPara["bl_slope"]        = new cutPara<Double_t>("bl_slope", "rawTree");
+    this->rawCutPara["bl_chi2"]         = new cutPara<Double_t>("bl_chi2", "rawTree");
+    this->rawCutPara["correlation"]     = new cutPara<Double_t>("correlation", "rawTree");
 
-    // this->cutCutPara["BL_V"]            = new cutPara<Double_t>("BL_V", "cutTree");
-    // this->cutCutPara["T_min"]           = new cutPara<Double_t>("T_min", "cutTree");
-    // this->cutCutPara["DT"]              = new cutPara<Double_t>("DT", "cutTree");
-    // this->cutCutPara["RT"]              = new cutPara<Double_t>("RT", "cutTree");
-    // this->cutCutPara["BL_RMS"]          = new cutPara<Double_t>("BL_RMS", "cutTree");
-    // this->cutCutPara["correlation"]     = new cutPara<Double_t>("correlation", "cutTree");
-    // this->cutCutPara["chi2"]            = new cutPara<Double_t>("chi2", "cutTree");
-    // this->cutCutPara["BL_slope"]        = new cutPara<Double_t>("BL_slope", "cutTree");
+    this->cutCutPara["BL_V"]            = new cutPara<Double_t>("BL_V", "cutTree");
+    this->cutCutPara["T_min"]           = new cutPara<Double_t>("T_min", "cutTree");
+    this->cutCutPara["DT"]              = new cutPara<Double_t>("DT", "cutTree");
+    this->cutCutPara["RT"]              = new cutPara<Double_t>("RT", "cutTree");
+    this->cutCutPara["BL_RMS"]          = new cutPara<Double_t>("BL_RMS", "cutTree");
+    this->cutCutPara["correlation"]     = new cutPara<Double_t>("correlation", "cutTree");
+    this->cutCutPara["chi2"]            = new cutPara<Double_t>("chi2", "cutTree");
+    this->cutCutPara["BL_slope"]        = new cutPara<Double_t>("BL_slope", "cutTree");
 
 }
 
 events::events(TString folderName) : events()
 {
     this->initObj(folderName);
-    
 }
 
 // Initialize object ===================================
 void events::initObj(TString folderName)
 {
     this->folderName = folderName;
+    this->objFileName = folderName + "../objData.root";
 
     std::ifstream paraFile(folderName + "paralist.txt", std::ios::in);
     if(!paraFile.is_open())
@@ -65,7 +65,7 @@ void events::initObj(TString folderName)
     getline(paraFile, dummy);
     getline(paraFile, dummy);
 
-    this->BINFile = dummy;
+    this->BINFileName = dummy;
     paraFile >> this->winLength >> this->sampling >> this->maxPos >> this->baseRange[0] >> this->baseRange[1];
 
     paraFile.close();
