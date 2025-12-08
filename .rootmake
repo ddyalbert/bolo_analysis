@@ -1,3 +1,7 @@
+#! /bin/bash
+rm -rf ./src/*.so
+rm -rf ./src/*.pcm
+rm -rf ./src/*.d
 root -l -q 'src/cuts.cc+'
 root -l -q 'src/events.cc+'
-root -l -q 'src/eventsIO.cc+'
+root

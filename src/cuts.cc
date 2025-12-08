@@ -1,27 +1,22 @@
 #include "cuts.hh"
 #include <iostream>
+#include "events.hh"
 
-// ClassImp(cuts);
+ClassImp(cuts);
 
-ClassImp(cutPara<Long64_t>);
-ClassImp(cutPara<Double_t>);
-ClassImp(cutPara<Float_t>);
 
-template <typename T>
-cutPara<T>::cutPara(TString valueName)
+cuts::cuts(TString valueName)
 {
     this->valueName = valueName;
 }
-template <typename T>
-cutPara<T>::cutPara(TString valueName, TString treeName) 
-: cutPara<T>(valueName)
+
+cuts::cuts(TString valueName, TString treeName) : cuts(valueName)
 {
     this->treeName = treeName;
 }
 
-template <typename T>
-cutPara<T>::cutPara(TString valueName, T min, T max) 
-: cutPara<T>(valueName)
+
+cuts::cuts(TString valueName, Double_t min, Double_t max) : cuts(valueName)
 {
     this->min = min;
     this->max = max;
@@ -29,46 +24,76 @@ cutPara<T>::cutPara(TString valueName, T min, T max)
     this->maxEnable = true;
 }
 
-template <typename T>
-cutPara<T>::cutPara(TString valueName, TString treeName, T min, T max) 
-: cutPara<T>(valueName, min, max)
+cuts::cuts(TString valueName, TString treeName, Double_t min, Double_t max) : cuts(valueName, min, max)
 {
     this->treeName = treeName;
 }
 
-template <typename T>
-cutPara<T>::cutPara(T limit, Bool_t isMin, TString valueName) 
-: cutPara<T>(valueName)
+cuts::cuts(TString valueName, Double_t limit, TString isMin) : cuts(valueName)
 {
-    if (isMin)
-    {
+    if (isMin == "min") {
         this->min = limit;
         this->minEnable = true;
     }
-    else
-    {
+    else if (isMin == "max") {
         this->max = limit;
         this->maxEnable = true;
     }
+    else {
+        std::cerr << "Error: isMin should be 'min' or 'max'" << std::endl;
+    }
 }
 
-template <typename T>
-cutPara<T>::cutPara(T limit, Bool_t isMin, TString valueName, TString treeName)
-: cutPara<T>(limit, isMin, valueName)
+cuts::cuts(TString valueName, TString treeName, Double_t limit, TString isMin) : cuts(valueName, limit, isMin)
 {
     this->treeName = treeName;
 }
 
-// ================================================================================
-template <typename T>
-void cutPara<T>::setBranch(events* td)
+
+// set cut ================================================================================
+void cuts::cancelCut() {
+    this->minEnable = false;
+    this->maxEnable = false;
+}
+void cuts::setCut(Double_t min, Double_t max)
 {
-    TTree* &treeX = td->getTree(this->treeName);
+    this->min = min;
+    this->max = max;
+    this->minEnable = true;
+    this->maxEnable = true;
+}
+void cuts::setCut(Double_t limit, TString isMin)
+{
+    this->cancelCut();
+    if (isMin == "min") {
+        this->min = limit;
+        this->minEnable = true;
+    }
+    else if (isMin == "max") {
+        this->max = limit;
+        this->maxEnable = true;
+    }
+    else {
+        std::cerr << "Error: isMin should be 'min' or 'max'" << std::endl;
+    }
+}
+
+// ==================================================================================
+
+void cuts::setBranch(events* td)
+{
+    TTree* treeX = td->trees[this->treeName];
     treeX->SetBranchAddress(this->valueName, &this->value);
 }
 
-template <typename T>
-Bool_t cutPara<T>::isPass(events* td) const
+Double_t* cuts::getAddress()
+{
+    return &(this->value);
+}
+
+
+
+Bool_t cuts::isPass() const
 {
     if (this->minEnable && this->value < this->min) return false;
     if (this->maxEnable && this->value > this->max) return false;
@@ -76,29 +101,16 @@ Bool_t cutPara<T>::isPass(events* td) const
 }
 
 // ================================================================================
-template <typename T>
-void cutPara<T>::cancelCut() {
-    this->minEnable = false;
-    this->maxEnable = false;
-}
-
-template <typename T>
-Double_t cutPara<T>::getValue() const
+Double_t cuts::getVal() const
 {
     return static_cast<Double_t>(this->value);
 }
 
-
-template <typename T>
-void cutPara<T>::printCut() const
+void cuts::printCut() const
 {
-    std::cout << "Cut: " ; 
-    if (this->minEnable) std::cout << this->min << " < ";
-    std::cout << this->valueName << "";
-    if (this->maxEnable) std::cout << " < " << this->max;
-    std::cout << " ;" << std::endl;
+    if(this->minEnable){
+        if(this->maxEnable) std::cout << "myCut: " << this->min << " < " << this->valueName << " < " << this->max << " ;" << std::endl;
+        else std::cout << "myCut: " << this->valueName << " > " << this->min << " ;" << std::endl;
+    }else if(this->maxEnable) std::cout << "myCut: " << this->valueName << " < " << this->max << " ;" << std::endl;
+    
 }
-
-template class cutPara<Long64_t>;
-template class cutPara<Double_t>;
-template class cutPara<Float_t>;
