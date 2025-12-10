@@ -1,5 +1,6 @@
 # Prerequisites
 *.d
+.address.txt
 
 # Compiled Object files
 *.slo

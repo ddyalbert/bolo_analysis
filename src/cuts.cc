@@ -4,7 +4,6 @@
 
 ClassImp(cuts);
 
-
 cuts::cuts(TString valueName)
 {
     this->valueName = valueName;
@@ -82,13 +81,36 @@ void cuts::setCut(Double_t limit, TString isMin)
 
 void cuts::setBranch(events* td)
 {
-    TTree* treeX = td->trees[this->treeName];
-    treeX->SetBranchAddress(this->valueName, &this->value);
+    TBranch* bb = td->trees[this->treeName]->GetBranch(this->valueName);
+    if(!bb) return;
+    bb->SetAddress(&this->value);
 }
+
+void cuts::cancelBranch(events* td)
+{
+
+    TBranch* bb = td->trees[this->treeName]->GetBranch(this->valueName);
+    if(!bb) return;
+    bb->SetAddress(nullptr);
+
+}
+
+
 
 Double_t* cuts::getAddress()
 {
     return &(this->value);
+}
+
+cuts* cuts::copy() const
+{
+    cuts* cut = new cuts(this->valueName, this->treeName);
+    cut->min = this->min;
+    cut->max = this->max;
+    cut->minEnable = this->minEnable;
+    cut->maxEnable = this->maxEnable;
+    return cut;
+
 }
 
 
@@ -109,8 +131,8 @@ Double_t cuts::getVal() const
 void cuts::printCut() const
 {
     if(this->minEnable){
-        if(this->maxEnable) std::cout << "myCut: " << this->min << " < " << this->valueName << " < " << this->max << " ;" << std::endl;
-        else std::cout << "myCut: " << this->valueName << " > " << this->min << " ;" << std::endl;
-    }else if(this->maxEnable) std::cout << "myCut: " << this->valueName << " < " << this->max << " ;" << std::endl;
+        if(this->maxEnable) std::cout << "--- myCut: " << this->min << " < " << this->valueName << " < " << this->max << " ;" << std::endl;
+        else std::cout << "--- myCut: " << this->valueName << " > " << this->min << " ;" << std::endl;
+    }else if(this->maxEnable) std::cout << "--- myCut: " << this->valueName << " < " << this->max << " ;" << std::endl;
     
 }

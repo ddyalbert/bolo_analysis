@@ -4,4 +4,6 @@ rm -rf ./src/*.pcm
 rm -rf ./src/*.d
 root -l -q 'src/cuts.cc+'
 root -l -q 'src/events.cc+'
+root -l -q 'src/Efit.cc+'
+
 root

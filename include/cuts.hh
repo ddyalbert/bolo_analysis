@@ -7,6 +7,7 @@ class cuts : public TObject
 {
 public:
     cuts() {}
+    cuts(const cuts& cut);
     cuts(TString valueName);
     cuts(TString valueName, Double_t min, Double_t max);
     cuts(TString valueName, TString treeName);
@@ -26,9 +27,13 @@ public:
     void setCut(Double_t min, Double_t max);
     void setCut(Double_t limit, TString isMin);
 
+
     Bool_t isPass() const;
     void setBranch(events* td);
+    void cancelBranch(events* td);
     Double_t* getAddress();
+
+    cuts* copy() const;
     
     Double_t getVal() const;
     void printCut() const;
@@ -36,5 +41,3 @@ public:
     ClassDef(cuts, 1);
 
 };
-
-

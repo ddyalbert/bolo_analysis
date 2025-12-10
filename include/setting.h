@@ -1,28 +1,51 @@
 #include "events.hh"
 #include "cuts.hh"
+#include "Efit.hh"
 #include "TFile.h"
-#include "TDictionary.h"
 #include <iostream>
-#include "TCanvas.h"
+#include "TParameter.h"
 
 
-#ifndef MYFOLDERNAME
+#ifndef __funcs__
+#define __funcs__
 
-static events* myEvents;
+void saveAddress(events* ev)
+{
+    TFile f(".address.root", "RECREATE");
+    Long64_t addr = reinterpret_cast<Long64_t>(ev);
+    TParameter<Long64_t> p("eventsAddress", addr);
+    p.Write();
+    f.Close();
 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_CS_1116/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_WTh_CS_1115/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/Background_CS/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_ustcBox_1118/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/NTD_OS_1123/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_1101/data/" 
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN19/Background_biasCorr_0412/data/" 	
-// #define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1121/data/" 
-#define MYFOLDERNAME "/mnt/wsl/disk/bolometer/Data/RUN33/WTh_CS_WP_ustcBox_1202_4days/data/"
+}
+
+events* loadAddress() {
+    TFile f(".address.root");
+    if (f.IsZombie()) return nullptr;
+
+    TParameter<Long64_t>* p = (TParameter<Long64_t>*)f.Get("eventsAddress");
+    if (!p) return nullptr;
+
+    Long64_t addr = p->GetVal();
+    events* ptr = reinterpret_cast<events*>(addr);
+    return ptr;
+}
+
+// static const TString rootFile = "WTh_CS_WP_ustcBox_1121";
+// static const TString rootFile = "NTD_CS_1116";
+// static const TString rootFile = "NTD_WTh_CS_1115";
+// static const TString rootFile = "WTh_CS_ustcBox_1118";
+// static const TString rootFile = "WTh_CS_WP_ustcBox_1121";
+static const TString rootFile = "WTh_CS_WP_ustcBox_1202_4days";
+
+static const TString folderName = "/mnt/wsl/disk/bolometer/Data/RUN33/" + rootFile + "/data/";
+
+static events* ee;
+
+
 #endif
 
 
-#ifndef READOBJ
-#define READOBJ\
 
-#endif
+
+
