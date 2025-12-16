@@ -32,6 +32,7 @@ struct plotParas
     Float_t BLmax = 5;
     Float_t BLmin = -5;
 };
+
 struct stablizeParas
 {
     Double_t E_stardard = 1;

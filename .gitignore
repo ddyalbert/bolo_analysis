@@ -1,6 +1,7 @@
 # Prerequisites
 *.d
-.address.txt
+.address.*
+.stfolder*
 
 # Compiled Object files
 *.slo

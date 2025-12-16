@@ -20,7 +20,7 @@ void stabilize(bool isSave = false)
         stablizeParas stabP;
         stabP.E_stardard = 5.407;
         stabP.E_min = 4.9;
-        stabP.E_max = 5.6;
+        stabP.E_max = 5.8;
         stabP.dE = 0.05;
 
         ee->stabilize(false,&stabP);

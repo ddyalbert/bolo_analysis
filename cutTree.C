@@ -2,8 +2,6 @@
 
 void changecut_cutTree(std::map<TString, cuts*>& cuts);
 
-
-
 void cutTree(bool isSave = false)
 {
     ee = loadAddress();
@@ -32,10 +30,10 @@ void changecut_cutTree(std::map<TString, cuts*>& cuts){
     events::cancelCut(cuts);
     cuts["Corr"]->setCut(0.98, "min");
     cuts["DT"]->setCut(9.5,12);
-    cuts["RT"]->setCut(4,6);
-    cuts["Chi2fil"]->setCut(0.78, 0.84);
-    cuts["BL_RMS"]->setCut(4, "max");
-    cuts["BL_slope"]->setCut(-0.5,0.6);
+    cuts["RT"]->setCut(4,6.5);
+    cuts["Chi2fil"]->setCut(0.72, 0.78);
+    cuts["BL_RMS"]->setCut(3, "max");
+    cuts["BL_slope"]->setCut(-0.5,0.5);
 
 }
 

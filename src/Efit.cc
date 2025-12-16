@@ -5,7 +5,7 @@
 ClassImp(Efit);	
 
 
-Efit::Efit( Double_t E, Double_t (*f)(Double_t*, Double_t*) ){
+Efit::Efit( Double_t E, std::function<Double_t(Double_t*, Double_t*)> f ){
 
 	this->E = E;
 	this->f = f;
@@ -15,7 +15,7 @@ Efit::Efit( Double_t E, Double_t (*f)(Double_t*, Double_t*) ){
 
 }
 
-Efit::Efit( Double_t E, Double_t min, Double_t max, Double_t (*f)(Double_t*, Double_t*) ){
+Efit::Efit( Double_t E, Double_t min, Double_t max, std::function<Double_t(Double_t*, Double_t*)> f ){
 
 	this->E = E;
 	this->f = f;
@@ -26,7 +26,7 @@ Efit::Efit( Double_t E, Double_t min, Double_t max, Double_t (*f)(Double_t*, Dou
 
 }
 
-Efit::Efit( Double_t E, Double_t min, Double_t max, Double_t bin, Double_t (*f)(Double_t*, Double_t*) ){
+Efit::Efit( Double_t E, Double_t min, Double_t max, Double_t bin, std::function<Double_t(Double_t*, Double_t*)> f ){
 
 	this->E = E;
 	this->f = f;
@@ -56,9 +56,10 @@ void Efit::fit(){
 	if(!this->fitFunc) return;
 
 	TCanvas* fitC = new TCanvas("fitC", "fitC", 800, 600);
-	this->hist->Draw("SAME");
+	this->hist->Draw();
 	this->fitFunc->SetParameters(0, 0, this->E, this->sigma, 10);
-	this->hist->Fit(this->fitFunc, "R+");
+	this->hist->Fit(this->fitFunc, "SR+");
+	fitC->Update();
 
 	this->E = this->fitFunc->GetParameter("E");
 	this->sigma = this->fitFunc->GetParameter("sigma");
@@ -86,7 +87,7 @@ void Efit::initHist(Double_t bin){
 
 }
 
-void Efit::setFitFunc(Double_t (*f)(Double_t*, Double_t*)){
+void Efit::setFitFunc(std::function<Double_t(Double_t*, Double_t*)> f ){
 		
 	this->f = f;
 

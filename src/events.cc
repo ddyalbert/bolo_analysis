@@ -168,10 +168,15 @@ void events::initObj(TString folderName, Int_t sampling, Double_t ADC2Volt)
 events* events::LoadFile(TString fileName)
 {
     std::cout << "Loading file ... " << fileName << std::endl;
-    TFile *f1 = new TFile(fileName, "READ");
+    TFile *f1 = new TFile(fileName, "UPDATE");
     events *myEvents = (events*)f1->Get("obj");
-    f1->Close();
-    delete f1;
+    if(!myEvents) {
+        std::cerr << "myError: events object is not found in file " << fileName << std::endl;
+        return nullptr;
+    }
+    // f1->Close();
+    // delete f1;
+    myEvents->objFile = f1;
     myEvents->loadObj();
     std::cout << "File loaded" << std::endl;
     return myEvents;
@@ -314,7 +319,6 @@ void events::saveFigGroup(TString figureName)
         this->cd();
         return;
     }
-    this->cd();
     std::cout << "myInfo: figGroup-" << figureName << " has saved" << std::endl;
 }
 
@@ -778,14 +782,14 @@ void events::createRawFigs(Bool_t isSave, Double_t preCalibCoff)
 
 	}
 
-    this->rawGraphs["Time-Baseline"]->SetTitle(";Time(h);Baseline(Volt)");
+    this->rawGraphs["Time-Baseline"]->SetTitle(";Time(min);Baseline(Volt)");
     this->rawGraphs["V-RT"]->SetTitle(";V(Volt);RiseTime(ms)");
     this->rawGraphs["V-DT"]->SetTitle(";V(Volt);DecayTime(ms)");
     this->rawGraphs["V-Correction"]->SetTitle(";V(Volt);Correlation");
     this->rawGraphs["V-Chi2raw"]->SetTitle(";V(Volt);Chi2raw");
     this->rawGraphs["V-Chi2fil"]->SetTitle(";V(Volt);Chi2fil");
     this->rawGraphs["Baseline-V"]->SetTitle(";Baseline(Volt);V(Volt)");
-    this->rawGraphs["Time-V"]->SetTitle(";Time(h);V(Volt)");
+    this->rawGraphs["Time-V"]->SetTitle(";Time(min);V(Volt)");
     this->rawGraphs["V_fil-V_raw"]->SetTitle(";V_fil(Volt);V_raw(Volt)");
     this->rawGraphs["V-V_filfit"]->SetTitle(";V(Volt);V_filfit");
     this->rawGraphs["Baseline-RT"]->SetTitle(";Baseline(Volt);RiseTime(ms)");
@@ -875,14 +879,14 @@ void events::createCutTree(Bool_t isSave)
 		k++;
 	}
 
-    this->cutGraphs["Time-Baseline"]->SetTitle(";Time(h);Baseline(Volt)");
+    this->cutGraphs["Time-Baseline"]->SetTitle(";Time(min);Baseline(Volt)");
     this->cutGraphs["E_pre-RT"]->SetTitle(";Energy(MeV);RiseTime(ms)");
     this->cutGraphs["E_pre-DT"]->SetTitle(";Energy(MeV);DecayTime(ms)");
     this->cutGraphs["E_pre-Correction"]->SetTitle(";Energy(MeV);Correlation");
     this->cutGraphs["E_pre-Chi2raw"]->SetTitle(";Energy(MeV);Chi2raw");
     this->cutGraphs["E_pre-Chi2fil"]->SetTitle(";Energy(MeV);Chi2fil");
     this->cutGraphs["Baseline-E_pre"]->SetTitle(";Baseline(Volt);Energy(MeV)");
-    this->cutGraphs["Time-E_pre"]->SetTitle(";Time(h);Energy(MeV)");
+    this->cutGraphs["Time-E_pre"]->SetTitle(";Time(min);Energy(MeV)");
     this->cutGraphs["V_fil-V_raw"]->SetTitle(";V_fil(Volt);V_raw(Volt)");
     this->cutGraphs["E_pre-V_filfit"]->SetTitle(";Energy(MeV);V_filfit");
     this->cutGraphs["Baseline-RT"]->SetTitle(";Baseline(Volt);RiseTime(ms)");
@@ -978,7 +982,7 @@ void events::stabilize(Bool_t isSave, const stablizeParas* stabP){
     this->stabGraphs["E_stab-Correction"]->SetTitle(";Energy(MeV);Correlation");
     this->stabGraphs["E_stab-Chi2"]->SetTitle(";Energy(MeV);Chi2");
     this->stabGraphs["Baseline-E_stab"]->SetTitle(";Baseline(Volt);Energy(MeV)");
-    this->stabGraphs["Time-E_stab"]->SetTitle(";Time(h);Energy(MeV)");
+    this->stabGraphs["Time-E_stab"]->SetTitle(";Time(min);Energy(MeV)");
     this->stabGraphs["BL_slope-E_stab"]->SetTitle(";BL_slope(Volt/ms);Energy(MeV)");
     this->stabGraphs["BL_RMS-E_stab"]->SetTitle(";BL_RMS(Volt);Energy(MeV)");
 
